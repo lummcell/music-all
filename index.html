@@ -1,2162 +1,662 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Play Musik</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background: #eef3fb; color: #1d2b53; }
-        .container { max-width: 480px; margin: auto; min-height: 100vh; padding: 20px; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .logo h1 { font-size: 36px; font-weight: 800; line-height: 1; }
-        .logo span { background: #2d7cff; color: #fff; padding: 2px 8px; border-radius: 6px; }
-        .logo p { margin-top: 6px; font-size: 11px; letter-spacing: 1px; color: #7b87a8; font-weight: 500; }
-        .header-actions { display: flex; gap: 8px; align-items: center; }
-        .add-btn, .request-btn { width: 44px; height: 44px; border: none; background: #fff; border-radius: 12px; font-size: 20px; font-weight: bold; cursor: pointer; transition: .25s; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
-        .add-btn { color: #2d7cff; }
-        .request-btn { font-size: 18px; color: #f1c40f; position: relative; }
-        .request-btn .badge-notif { 
-            position: absolute; 
-            top: -5px; 
-            right: -5px; 
-            background: #ff5252; 
-            color: white; 
-            font-size: 10px; 
-            width: 20px; 
-            height: 20px; 
-            border-radius: 50%; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center;
-            font-weight: 700;
-        }
-        .add-btn:hover, .request-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.12); }
-        .banner { margin-top: 10px; background: #132d63; border-radius: 18px; padding: 22px; color: #fff; position: relative; overflow: hidden; }
-        .banner::after { content: ''; position: absolute; right: -30px; top: -30px; width: 150px; height: 150px; background: rgba(255,255,255,.05); border-radius: 50%; }
-        .badge { display: inline-block; padding: 7px 14px; background: #2d7cff; border-radius: 50px; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 18px; }
-        .banner h2 { font-size: 30px; line-height: 1.2; font-weight: 800; }
-        .banner p { margin-top: 14px; font-size: 14px; opacity: .85; }
-        .section { margin-top: 28px; }
-        .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .section-title h3 { font-size: 18px; font-weight: 700; border-left: 6px solid #2d7cff; padding-left: 10px; }
-        .section-title a { font-size: 13px; text-decoration: none; color: #2d7cff; font-weight: 600; cursor: pointer; }
-        .playlist-grid { display: flex; gap: 15px; overflow: auto; padding-bottom: 5px; }
-        .playlist-grid::-webkit-scrollbar { display: none; }
-        .playlist-card { min-width: 150px; background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 10px 25px rgba(0,0,0,.08); cursor: pointer; transition: .2s; position: relative; }
-        .playlist-card:hover { transform: translateY(-4px); }
-        .playlist-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: #ddd; }
-        .playlist-card h4 { font-size: 15px; font-weight: 700; }
-        .playlist-card p { font-size: 12px; color: #7b87a8; margin-top: 4px; }
-        .playlist-actions { display: none; gap: 6px; margin-top: 8px; justify-content: flex-end; }
-        .owner-mode .playlist-actions { display: flex; }
-        .playlist-actions button { width: 28px; height: 28px; border: none; border-radius: 50%; color: #fff; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: .2s; }
-        .playlist-actions button:hover { transform: scale(1.1); }
-        .playlist-edit-btn { background: #f39c12; }
-        .playlist-delete-btn { background: #ff5252; }
-        .new-playlist { min-width: 140px; height: 180px; border: 3px dashed #2d7cff; border-radius: 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #2d7cff; background: #fff; cursor: pointer; transition: .2s; }
-        .new-playlist:hover { background: #f0f6ff; }
-        .new-playlist .plus { font-size: 55px; font-weight: bold; }
-        .new-playlist span { font-size: 14px; font-weight: 700; margin-top: 10px; }
-        .new-playlist .owner-tag { font-size: 10px; background: #2d7cff; color: white; padding: 2px 10px; border-radius: 50px; margin-top: 6px; font-weight: 600; }
-        .song-title { margin-top: 30px; font-size: 18px; font-weight: 700; border-left: 6px solid #2d7cff; padding-left: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-        .back-link { font-size: 14px; font-weight: 600; color: #2d7cff; cursor: pointer; border-left: none; padding-left: 0; }
-        .song-list { list-style: none; }
-        .song-item { background: #fff; border-radius: 16px; padding: 12px 15px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 20px rgba(0,0,0,.06); cursor: pointer; transition: .2s; }
-        .song-item:hover { transform: translateY(-2px); }
-        .song-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-        .song-number { width: 34px; height: 34px; border-radius: 50%; background: #2d7cff; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
-        .song-info { flex: 1; min-width: 0; }
-        .song-info h5 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: text; }
-        .song-info span { font-size: 12px; color: #888; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: text; }
-        .platform-badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 50px; font-weight: 700; margin-left: 6px; vertical-align: middle; }
-        .platform-badge.spotify { background: #1DB95420; color: #1DB954; }
-        .platform-badge.youtube { background: #FF000020; color: #FF0000; }
-        .platform-badge.soundcloud { background: #FF770020; color: #FF7700; }
-        .platform-badge.apple { background: #FC3C4420; color: #FC3C44; }
-        .platform-badge.deezer { background: #A238FF20; color: #A238FF; }
-        .platform-badge.other { background: #88888820; color: #888; }
-        .song-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-        .edit-btn, .delete-btn { display: none !important; }
-        .owner-mode .edit-btn, .owner-mode .delete-btn { display: flex !important; }
-        .song-actions button { width: 32px; height: 32px; border-radius: 50%; border: none; color: #fff; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: .2s; }
-        .song-actions button:hover { transform: scale(1.05); }
-        .edit-btn { background: #f39c12 !important; }
-        .delete-btn { background: #ff5252 !important; }
-        .play-btn { background: #2d7cff !important; display: flex !important; }
-        .favorite-btn { background: transparent !important; color: #f1c40f !important; font-size: 20px !important; width: 32px !important; height: 32px !important; padding: 0 !important; display: flex !important; align-items: center; justify-content: center; border: none !important; cursor: pointer; transition: .2s; }
-        .favorite-btn:hover { transform: scale(1.2); }
-        .favorite-btn.favorited { color: #f1c40f !important; text-shadow: 0 0 10px #f1c40f80; }
-        .bottom-nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 480px; background: #fff; display: flex; justify-content: space-around; padding: 14px 0; box-shadow: 0 -5px 20px rgba(0,0,0,.08); z-index: 100; border-radius: 20px 20px 0 0; }
-        .bottom-nav button { background: none; border: none; font-size: 12px; font-weight: 600; color: #6f7c9b; cursor: pointer; text-align: center; line-height: 1.3; padding: 4px 0; }
-        .bottom-nav button.active { color: #2d7cff; }
-        .bottom-nav button span { display: block; font-size: 22px; margin-bottom: 2px; }
-        .hidden { display: none !important; }
-        
-        #ownerPanel { margin-top: 30px; background: white; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,.08); }
-        #ownerPanel h2 { margin-bottom: 18px; color: #2d7cff; display: flex; align-items: center; gap: 10px; font-size: 20px; }
-        #ownerPanel h2 .badge-owner { background: #2d7cff; color: white; font-size: 11px; padding: 2px 12px; border-radius: 50px; }
-        #ownerPanel input, #ownerPanel select { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 12px; font-size: 14px; background: #f8f9fa; }
-        #ownerPanel input:focus, #ownerPanel select:focus { border-color: #2d7cff; outline: none; background: white; }
-        #ownerPanel .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
-        #ownerPanel .btn-group button { flex: 1; padding: 14px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; transition: .2s; min-width: 80px; font-size: 13px; }
-        #ownerPanel .btn-group button:hover { transform: translateY(-2px); }
-        #addBtn { background: #2d7cff; color: white; }
-        #clearBtn { background: #ff5252; color: white; }
-        #resetDefaultBtn { background: #444; color: white; }
-        .edit-music-btn { background: #f39c12; color: white; }
-        
-        .edit-music-panel { margin-top: 16px; padding: 16px; background: #fff8e1; border-radius: 12px; border: 2px solid #f39c12; }
-        .edit-music-panel h4 { color: #f39c12; font-size: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-        .edit-music-panel select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; margin-bottom: 10px; background: white; }
-        .edit-music-panel .btn-edit-music { width: 100%; padding: 10px; background: #f39c12; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: .2s; }
-        .edit-music-panel .btn-edit-music:hover { background: #d68910; transform: translateY(-2px); }
-        
-        .request-item { 
-            background: #fff; 
-            border-radius: 12px; 
-            padding: 12px 16px; 
-            margin-bottom: 10px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            border-left: 4px solid #f1c40f;
-            box-shadow: 0 4px 12px rgba(0,0,0,.06); 
-            transition: .2s; 
-        }
-        .request-item:hover { transform: translateX(4px); }
-        .request-item .req-info { flex: 1; min-width: 0; }
-        .request-item .req-info .req-title { font-size: 14px; font-weight: 600; color: #1d2b53; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .request-item .req-info .req-artist { font-size: 12px; color: #888; display: block; }
-        .request-item .req-info .req-time { font-size: 11px; color: #aaa; display: block; margin-top: 2px; }
-        .request-item .req-info .req-from { font-size: 11px; color: #2d7cff; display: block; font-weight: 500; }
-        
-        .req-status { 
-            display: inline-block; 
-            padding: 3px 10px; 
-            border-radius: 50px; 
-            font-size: 10px; 
-            font-weight: 700;
-            margin-left: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .req-status.pending { background: #f1c40f20; color: #f1c40f; border: 1px solid #f1c40f; }
-        .req-status.accepted { background: #2d7cff20; color: #2d7cff; border: 1px solid #2d7cff; }
-        .req-status.rejected { background: #ff525220; color: #ff5252; border: 1px solid #ff5252; }
-        
-        .request-item .req-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
-        .request-item .req-actions button { width: 32px; height: 32px; border-radius: 50%; border: none; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: .2s; }
-        .request-item .req-actions button:hover { transform: scale(1.1); }
-        .req-accept { background: #2d7cff; color: white; }
-        .req-reject { background: #ff5252; color: white; }
-        .req-delete { background: #888; color: white; }
-        
-        .request-empty { text-align: center; padding: 30px 20px; color: #7b87a8; font-size: 14px; background: #f8f9fa; border-radius: 12px; }
-        .request-empty .icon { font-size: 40px; display: block; margin-bottom: 8px; }
-        .req-badge { display: inline-block; background: #f1c40f; color: #1d2b53; padding: 2px 12px; border-radius: 50px; font-size: 12px; font-weight: 700; margin-left: 8px; }
-        
-        .user-request-card {
-            background: #fff;
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,.06);
-            border-left: 4px solid #f1c40f;
-            transition: .2s;
-        }
-        .user-request-card:hover { transform: translateX(4px); }
-        .user-request-card .req-top { display: flex; justify-content: space-between; align-items: flex-start; }
-        .user-request-card .req-title { font-weight: 600; font-size: 15px; }
-        .user-request-card .req-artist { font-size: 13px; color: #888; }
-        .user-request-card .req-time { font-size: 11px; color: #aaa; margin-top: 4px; }
-        .user-request-card .req-status-big { 
-            display: inline-block; 
-            padding: 4px 14px; 
-            border-radius: 50px; 
-            font-size: 11px; 
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            white-space: nowrap;
-        }
-        .user-request-card .req-status-big.pending { background: #f1c40f20; color: #f1c40f; border: 1px solid #f1c40f; }
-        .user-request-card .req-status-big.accepted { background: #2d7cff20; color: #2d7cff; border: 1px solid #2d7cff; }
-        .user-request-card .req-status-big.rejected { background: #ff525220; color: #ff5252; border: 1px solid #ff5252; }
-        .user-request-card .req-desc { font-size: 12px; color: #888; margin-top: 6px; }
-        
-        #spotifyContainer { margin-top: 20px; background: white; border-radius: 18px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,.08); }
-        #spotifyContainer iframe { display: block; width: 100%; height: 152px; border: 0; }
-        #spotifyContainer .platform-label { padding: 10px 16px; background: #f8f9fa; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #eee; }
-        .empty-state { text-align: center; padding: 30px 20px; color: #7b87a8; }
-        .empty-state .icon { font-size: 48px; margin-bottom: 10px; }
-        .empty-state p { font-size: 15px; }
-        
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; }
-        .modal-overlay .modal-content { background: white; border-radius: 24px; padding: 30px 24px; max-width: 400px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
-        .modal-overlay h3 { margin-bottom: 20px; color: #2d7cff; }
-        .modal-overlay input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 12px; font-size: 14px; }
-        .modal-overlay .modal-buttons { display: flex; gap: 10px; margin-top: 10px; }
-        .modal-overlay .modal-buttons button { flex: 1; padding: 14px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; }
-        .modal-primary { background: #2d7cff; color: white; }
-        .modal-secondary { background: #ddd; color: #333; }
-        
-        .dev-credit { text-align: center; padding: 20px 0 10px 0; font-size: 12px; color: #7b87a8; letter-spacing: 0.5px; }
-        .dev-credit span { color: #2d7cff; font-weight: 700; }
-        .dev-credit .heart { color: #ff5252; }
-        
-        #notification { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 14px 28px; border-radius: 14px; background: #ff5252; color: white; font-weight: 700; font-size: 15px; box-shadow: 0 8px 30px rgba(255,82,82,0.4); z-index: 99999; opacity: 0; transition: opacity 0.4s ease, transform 0.4s ease; transform: translateX(-50%) translateY(-30px); pointer-events: none; max-width: 90%; text-align: center; border: 2px solid rgba(255,255,255,0.2); }
-        #notification.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        #notification.success { background: #2d7cff; box-shadow: 0 8px 30px rgba(45,124,255,0.4); }
-        #notification.warning { background: #ff5252; box-shadow: 0 8px 30px rgba(255,82,82,0.4); }
-        
-        #passwordModal input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 12px; font-size: 14px; }
-        .file-label { display: block; background: #f5f7fa; cursor: pointer; text-align: center; color: #7b87a8; padding: 12px; border: 1px solid #ddd; border-radius: 12px; font-size: 14px; margin-bottom: 12px; transition: .2s; }
-        .file-label:hover { background: #e8ecf5; }
-        .file-label input[type="file"] { display: none; }
-        .preview-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; display: none; }
-        .preview-img.show { display: block; }
-        
-        #koleksiSection .koleksi-title { font-size: 20px; font-weight: 700; border-left: 6px solid #f1c40f; padding-left: 12px; margin-bottom: 18px; }
-        .koleksi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .koleksi-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,.06); cursor: pointer; transition: .2s; }
-        .koleksi-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,.1); }
-        .koleksi-card .card-img { width: 100%; height: 130px; object-fit: cover; background: #ddd; }
-        .koleksi-card .card-body { padding: 12px; position: relative; }
-        .koleksi-card .card-body h4 { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .koleksi-card .card-body .artist { font-size: 12px; color: #888; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .koleksi-card .card-body .genre-tag { display: inline-block; font-size: 10px; font-weight: 600; background: #2d7cff20; color: #2d7cff; padding: 2px 10px; border-radius: 50px; margin-top: 4px; }
-        .koleksi-card .card-body .playlist-source { font-size: 11px; color: #aaa; margin-top: 4px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .koleksi-card .card-body .card-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-        .koleksi-card .card-body .play-btn-small { width: 32px; height: 32px; border-radius: 50%; border: none; background: #2d7cff; color: #fff; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: .2s; }
-        .koleksi-card .card-body .play-btn-small:hover { transform: scale(1.1); }
-        .koleksi-card .card-body .favorite-btn-small { background: transparent !important; border: none !important; font-size: 22px !important; color: #f1c40f !important; cursor: pointer; transition: .2s; padding: 0 4px; }
-        .koleksi-card .card-body .favorite-btn-small:hover { transform: scale(1.2); }
-        .koleksi-card .card-body .favorite-btn-small.favorited { text-shadow: 0 0 10px #f1c40f80; }
-        .koleksi-empty { text-align: center; padding: 40px 20px; color: #7b87a8; grid-column: 1/-1; }
-        .koleksi-empty .icon { font-size: 48px; margin-bottom: 10px; }
-        .koleksi-empty p { font-size: 15px; }
-        
-        .confirm-modal .modal-content { max-width: 340px; }
-        .confirm-modal .modal-buttons { display: flex; gap: 10px; }
-        .confirm-modal .modal-buttons button { flex: 1; padding: 12px; border-radius: 12px; font-weight: 600; border: none; cursor: pointer; }
-        .confirm-modal .modal-buttons .btn-confirm-ok { background: #ff5252; color: white; }
-        .confirm-modal .modal-buttons .btn-confirm-cancel { background: #ddd; color: #333; }
-        .confirm-modal .modal-icon { font-size: 48px; text-align: center; margin-bottom: 12px; }
-        .confirm-modal .modal-text { text-align: center; color: #555; font-size: 15px; margin-bottom: 20px; }
-        
-        .status-modal .modal-content { max-width: 360px; }
-        .status-modal .status-icon { font-size: 56px; text-align: center; margin-bottom: 12px; }
-        .status-modal .status-title { text-align: center; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-        .status-modal .status-desc { text-align: center; color: #888; font-size: 14px; margin-bottom: 16px; }
-        .status-modal .status-badge-display { text-align: center; margin-bottom: 16px; }
-        .status-modal .status-badge-display .req-status { font-size: 14px; padding: 6px 20px; }
-        
-        .account-btn { width: 44px; height: 44px; border: none; border-radius: 12px; cursor: pointer; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700; background:#fff; color:#2d7cff; box-shadow:0 4px 12px rgba(0,0,0,.08); transition:.25s; }
-        .account-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.12); }
-        .account-btn.logged-in { background:#2d7cff; color:#fff; }
-        .auth-tabs { display:flex; gap:8px; margin-bottom:16px; }
-        .auth-tabs button { flex:1; padding:10px; border:none; border-radius:12px; background:#f0f3f9; color:#7b87a8; font-weight:700; cursor:pointer; transition:.2s; }
-        .auth-tabs button.active { background:#2d7cff; color:#fff; }
-        .auth-form { display:none; }
-        .auth-form.active { display:block; }
-        #accountModal .account-info { text-align:center; }
-        #accountModal .account-avatar { width:70px; height:70px; border-radius:50%; background:#2d7cff; color:#fff; font-size:28px; font-weight:800; display:flex; align-items:center; justify-content:center; margin:0 auto 14px auto; }
-        #accountModal .account-username { font-size:18px; font-weight:700; margin-bottom:4px; }
-        #accountModal .account-since { font-size:12px; color:#888; margin-bottom:20px; }
-        .btn-logout { width:100%; padding:14px; background:#ff5252; color:#fff; border:none; border-radius:12px; font-weight:700; cursor:pointer; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play Musik</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--panel:#121212;--card:#181818;--hover:#262626;--text:#fff;--muted:#a7a7a7;--accent:#1ed760;--danger:#f15e6c}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);height:100vh;height:100dvh;overflow:hidden}
+button,input,select{font-size:14px;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.hidden{display:none!important}
+.app{display:grid;grid-template:"side main" 1fr "bar bar" auto/280px minmax(0,1fr);gap:8px;padding:8px;height:100%}
+aside{grid-area:side;display:flex;flex-direction:column;gap:8px;min-height:0}
+.box{background:var(--panel);border-radius:10px;padding:12px}
+.brand{font-weight:800;font-size:20px;padding:4px 10px 10px}
+.brand b{color:var(--accent)}
+.nav{display:flex;flex-direction:column}
+.nav button{display:flex;gap:14px;align-items:center;padding:9px 10px;color:var(--muted);font-weight:600;border-radius:6px;position:relative;text-align:left}
+.nav button.active,.nav button:hover{color:#fff}
+.nav button.active{background:var(--hover)}
+.badge{background:var(--accent);color:#000;border-radius:20px;font-size:11px;font-weight:700;padding:0 7px}
+.library{flex:1;overflow:auto;min-height:0}
+.lib-head{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;font-weight:700;color:var(--muted)}
+.lib-item{display:flex;gap:10px;align-items:center;width:100%;padding:7px;border-radius:6px;text-align:left}
+.lib-item:hover{background:var(--hover)}
+.lib-item div{min-width:0}
+.cover{width:46px;height:46px;border-radius:5px;object-fit:cover;background:linear-gradient(135deg,#333,#222);display:grid;place-items:center;flex:none}
+.liked-cover{background:linear-gradient(135deg,#4b1fd6,#a9d8cc)}
+.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--muted)}
+main{grid-area:main;background:var(--panel);border-radius:10px;overflow:auto;min-height:0}
+.top{display:flex;gap:10px;align-items:center;padding:14px 20px;position:sticky;top:0;background:rgba(18,18,18,.94);z-index:5}
+.search{flex:1;max-width:400px;min-width:0;background:var(--hover);border:1px solid transparent;border-radius:30px;padding:11px 18px;outline:0}
+.search:focus{border-color:#fff}
+.pill{background:#fff;color:#000;font-weight:700;border-radius:30px;padding:9px 20px;white-space:nowrap}
+.pill.green{background:var(--accent)}
+.pill.ghost{background:transparent;color:#fff;border:1px solid #666}
+.pill.red{background:var(--danger)}
+.top .pill{margin-left:auto}
+#view{padding:0 20px 30px}
+h1{font-size:clamp(28px,5vw,64px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+h2{font-size:21px;margin:26px 0 12px}
+.hero{display:flex;gap:20px;align-items:flex-end;margin:0 -20px;padding:30px 20px 20px;background:linear-gradient(#2c5e45,var(--panel))}
+.hero .cover{width:170px;height:170px;font-size:56px;box-shadow:0 10px 40px #0008}
+.hero>div{min-width:0}
+.actions{display:flex;gap:12px;align-items:center;margin:8px 0 14px;flex-wrap:wrap}
+.big-play{width:54px;height:54px;border-radius:50%;background:var(--accent);color:#000;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);padding:12px;border-radius:8px;text-align:left;min-width:0}
+.card:hover{background:var(--hover)}
+.card .cover{width:100%;height:auto;aspect-ratio:1;margin-bottom:10px;font-size:34px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:6px;cursor:pointer}
+.row:hover{background:var(--hover)}
+.row.playing .t,.row.playing .num{color:var(--accent)}
+.num{color:var(--muted);text-align:center}
+.icons{display:flex;gap:2px}
+.icon{width:32px;height:32px;border-radius:50%;color:var(--muted);font-size:16px}
+.icon:hover{color:#fff;background:#333}
+.icon.on{color:var(--accent)}
+.empty{color:var(--muted);text-align:center;padding:40px 10px}
+.panel{background:var(--card);border-radius:10px;padding:16px;margin-bottom:14px}
+.panel h3{margin-bottom:10px;font-size:16px}
+.field{display:block;width:100%;background:var(--hover);border:1px solid #444;border-radius:6px;padding:11px;margin-bottom:10px;outline:0}
+.field:focus{border-color:#fff}
+.line{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2a2a2a}
+.line>div{min-width:0;overflow-wrap:anywhere}
+.status{font-size:11px;font-weight:700;border:1px solid;border-radius:20px;padding:2px 10px;text-transform:uppercase;white-space:nowrap}
+.pending{color:#f1c40f}.accepted{color:var(--accent)}.rejected{color:var(--danger)}
+footer{grid-area:bar;min-width:0}
+#embed{display:flex;justify-content:flex-end}
+#embed iframe{width:min(420px,100%);border:0;border-radius:10px;margin-bottom:6px;background:#000}
+.player{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:6px 8px}
+.now{display:flex;gap:10px;align-items:center;min-width:0}
+.now>div{min-width:0}
+.controls{display:flex;gap:10px;align-items:center}
+.controls .main{background:#fff;color:#000}
+.right{text-align:right}
+.mobile-nav{display:none}
+dialog{margin:auto;background:#242424;color:#fff;border:0;border-radius:12px;padding:24px;width:min(380px,92vw)}
+dialog::backdrop{background:#000b}
+dialog h3{margin-bottom:14px}
+dialog p{color:var(--muted);margin-bottom:14px}
+.btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:#fff;color:#000;font-weight:600;padding:10px 18px;border-radius:8px;z-index:20;max-width:90vw;text-align:center}
+@media(max-width:760px){
+  .app{grid-template:"main" 1fr "bar" auto/minmax(0,1fr);padding:0;gap:0}
+  aside{display:none}
+  main{border-radius:0}
+  .hero{flex-direction:column;align-items:flex-start}
+  .hero .cover{width:130px;height:130px}
+  .player{grid-template-columns:minmax(0,1fr) auto;background:var(--card)}
+  .right{display:none}
+  .mobile-nav{display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  .mobile-nav button{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--muted)}
+  .mobile-nav button.active{color:#fff}
+  .mobile-nav .ic{font-size:19px}
+}
 
-        #devSection .dev-block { background:#fff; border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:0 8px 20px rgba(0,0,0,.06); }
-        #devSection .dev-block h4 { font-size:15px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
-        .update-item { padding:12px 0; border-bottom:1px dashed #e5e9f2; }
-        .update-item:last-child { border-bottom:none; }
-        .update-item .update-date { font-size:11px; color:#aaa; margin-bottom:4px; display:block; }
-        .update-item .update-text { font-size:14px; color:#1d2b53; }
-        .social-link-item { display:flex; align-items:center; gap:12px; padding:12px; background:#f8f9fa; border-radius:12px; margin-bottom:10px; text-decoration:none; color:#1d2b53; transition:.2s; }
-        .social-link-item:hover { transform: translateX(4px); background:#eef3fb; }
-        .social-link-item .social-icon { font-size:22px; width:36px; text-align:center; }
-        .social-link-item .social-label { font-weight:600; font-size:14px; flex:1; }
-        .social-link-item .social-arrow { color:#2d7cff; }
-
-        .dev-manage-panel { margin-top:16px; padding:16px; background:#eef3fb; border-radius:12px; border:2px solid #2d7cff; }
-        .dev-manage-panel h4 { color:#2d7cff; font-size:14px; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
-        .dev-manage-list { margin-top:10px; }
-        .dev-manage-list .dm-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:#fff; border-radius:10px; margin-bottom:8px; font-size:13px; }
-        .dev-manage-list .dm-item button { border:none; background:#ff5252; color:#fff; width:26px; height:26px; border-radius:50%; cursor:pointer; flex-shrink:0; }
-
-        #requestSection { display: none; margin-top: 20px; }
-        #requestSection.active { display: block; }
-
-        /* Add to playlist button on koleksi */
-        .add-to-playlist-btn { background: transparent !important; border: none !important; font-size: 18px !important; cursor: pointer; transition: .2s; padding: 0 4px; color: #2d7cff !important; }
-        .add-to-playlist-btn:hover { transform: scale(1.2); }
-        .add-to-playlist-btn.added { color: #2d7cff !important; }
-    </style>
+/* ---- gaya v2 ---- */
+svg{width:22px;height:22px;fill:currentColor;flex:none}
+.cover{color:#fff;font-weight:700;overflow:hidden}
+.nav button{gap:16px;font-size:15px}
+.chips{display:flex;gap:8px;padding:4px 0 14px;overflow-x:auto}
+.chip{background:#2a2a2a;border-radius:30px;padding:7px 15px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--accent);color:#000;font-weight:600}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.tile{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:5px;overflow:hidden;text-align:left;font-weight:600;font-size:13px;min-width:0;padding-right:8px}
+.tile:hover{background:#ffffff28}
+.tile .cover{width:56px;height:56px;border-radius:0}
+.tile span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:170px;gap:6px;overflow-x:auto;scrollbar-width:none}
+.card{background:transparent;position:relative;padding:10px;cursor:pointer}
+.card .cover{box-shadow:0 8px 22px #0007}
+.card .fab{position:absolute;right:18px;top:calc(100% - 100px);width:44px;height:44px;border-radius:50%;background:var(--accent);color:#000;display:grid;place-items:center;box-shadow:0 8px 18px #0008;opacity:0;transform:translateY(8px);transition:.2s}
+.card:hover .fab,.card .fab:focus-visible{opacity:1;transform:none}
+.row{grid-template-columns:24px 44px minmax(0,1fr) auto}
+.row .cover{width:44px;height:44px;border-radius:4px;font-size:15px}
+.hero{background:linear-gradient(var(--tint,#535353),var(--panel))}
+.big-play{display:grid;place-items:center}
+.big-play svg{width:26px;height:26px}
+.genres{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.genre{height:96px;border-radius:8px;padding:12px;text-align:left;font-weight:700;font-size:16px}
+.controls{justify-content:center}
+.controls .icon{display:grid;place-items:center}
+.controls .main{width:38px;height:38px}
+.icon.main:hover{background:#fff;color:#000;transform:scale(1.05)}
+#view{background:transparent}
+@media(max-width:760px){
+  .top{position:static}
+  .app[data-view=home] .top{display:none}
+  .quick{grid-template-columns:1fr 1fr}
+  .shelf{grid-auto-columns:145px}
+  .card .fab{opacity:1;transform:none;top:calc(100% - 96px)}
+  .row{grid-template-columns:44px minmax(0,1fr) auto;padding:8px 0;gap:10px}
+  .row .num{display:none}
+  .icon{width:30px}
+  #view{padding:0 14px 24px}
+  .hero{margin:0 -14px;align-items:center;text-align:center}
+  .hero>div:last-child{align-self:stretch;text-align:left}
+  .hero .cover{width:200px;height:200px}
+  footer{background:#121212}
+  .player{margin:0 8px;border-radius:8px;background:#3a2f4f;grid-template-columns:minmax(0,1fr) auto}
+  .player [data-act=prev]{display:none}
+  .player .cover{width:40px;height:40px}
+  .controls .main{background:transparent;color:#fff}
+  .mobile-nav{background:#000;margin-top:4px}
+}
+</style>
 </head>
 <body>
-
-    <div id="notification"></div>
-
-    <div id="passwordModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3>🔑 Masukkan Password Owner</h3>
-            <input id="passwordInput" type="password" placeholder="Password..." autofocus>
-            <div class="modal-buttons">
-                <button id="passwordConfirmBtn" class="modal-primary">Masuk</button>
-                <button id="passwordCancelBtn" class="modal-secondary">Batal</button>
-            </div>
-        </div>
+<div class="app" data-view="home">
+  <aside>
+    <div class="box"><div class="brand">Play <b>Musik</b></div><nav class="nav" id="sideNav"></nav></div>
+    <div class="box library">
+      <div class="lib-head"><span>Koleksi Kamu</span><button class="icon" data-act="new-playlist" title="Buat playlist">＋</button></div>
+      <div id="library"></div>
     </div>
-
-    <div id="accountModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <div id="authView">
-                <h3>👤 Akun Kamu</h3>
-                <div class="auth-tabs">
-                    <button id="authTabLogin" class="active">Masuk</button>
-                    <button id="authTabRegister">Daftar</button>
-                </div>
-                <div id="authFormLogin" class="auth-form active">
-                    <input id="loginUsername" placeholder="Username" autocomplete="username">
-                    <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
-                    <div class="modal-buttons">
-                        <button id="loginConfirmBtn" class="modal-primary">Masuk</button>
-                        <button id="authCancelBtn" class="modal-secondary">Batal</button>
-                    </div>
-                </div>
-                <div id="authFormRegister" class="auth-form">
-                    <input id="registerUsername" placeholder="Username" autocomplete="username">
-                    <input id="registerPassword" type="password" placeholder="Password" autocomplete="new-password">
-                    <input id="registerPasswordConfirm" type="password" placeholder="Ulangi Password" autocomplete="new-password">
-                    <div class="modal-buttons">
-                        <button id="registerConfirmBtn" class="modal-primary">Buat Akun</button>
-                        <button id="authCancelBtn2" class="modal-secondary">Batal</button>
-                    </div>
-                </div>
-            </div>
-            <div id="profileView" class="account-info hidden">
-                <div class="account-avatar" id="profileAvatar">?</div>
-                <div class="account-username" id="profileUsername">-</div>
-                <div class="account-since" id="profileSince">-</div>
-                <button class="btn-logout" id="logoutBtn">Keluar</button>
-            </div>
-        </div>
+  </aside>
+  <main id="main">
+    <div class="top">
+      <input id="search" class="search" type="search" placeholder="Mau putar apa?" aria-label="Cari lagu">
+      <button class="pill" id="accountBtn" data-act="account">Masuk</button>
     </div>
-
-    <div id="requestModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3>📩 Request Lagu</h3>
-            <p style="font-size:13px;color:#888;margin-bottom:14px;">Kirim request lagu ke Owner</p>
-            <input id="reqJudul" placeholder="Judul Lagu" autofocus>
-            <input id="reqArtis" placeholder="Artis / Band">
-            <div class="modal-buttons">
-                <button id="requestConfirmBtn" class="modal-primary">Kirim Request</button>
-                <button id="requestCancelBtn" class="modal-secondary">Batal</button>
-            </div>
-        </div>
+    <div id="view"><div class="empty">Memuat…</div></div>
+  </main>
+  <footer>
+    <div id="embed" class="hidden"></div>
+    <div class="player">
+      <div class="now" id="now"><div class="cover">♪</div><div><div class="s">Pilih lagu untuk diputar</div></div></div>
+      <div class="controls">
+        <button class="icon" data-act="prev" title="Sebelumnya" id="prevBtn"></button>
+        <button class="icon main" id="mainBtn" data-act="toggle-player" title="Putar / berhenti"></button>
+        <button class="icon" data-act="next" title="Berikutnya" id="nextBtn"></button>
+      </div>
+      <div class="right s" id="platform"></div>
     </div>
-
-    <div id="editSongModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3>✎ Edit Lagu</h3>
-            <input id="editSongTitle" placeholder="Judul Lagu">
-            <input id="editSongArtist" placeholder="Artis">
-            <input id="editSongGenre" placeholder="Genre">
-            <input id="editSongUrl" placeholder="https://open.spotify.com/track/... atau link lain">
-            <div class="modal-buttons">
-                <button id="editSongConfirmBtn" class="modal-primary">Simpan</button>
-                <button id="editSongCancelBtn" class="modal-secondary">Batal</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="editPlaylistModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3>✎ Edit Playlist</h3>
-            <input id="editPlaylistName" placeholder="Nama Playlist">
-            <label class="file-label" for="editPlaylistFile">📷 Ganti Gambar Cover<input type="file" id="editPlaylistFile" accept="image/*"></label>
-            <img id="editPlaylistPreview" class="preview-img" alt="Preview">
-            <div class="modal-buttons">
-                <button id="editPlaylistConfirmBtn" class="modal-primary">Simpan</button>
-                <button id="editPlaylistCancelBtn" class="modal-secondary">Batal</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="modalOverlay" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3 id="modalTitle">Buat Playlist Baru</h3>
-            <input id="modalInputName" placeholder="Nama Playlist">
-            <label class="file-label" for="modalFileInput">📷 Pilih Gambar Cover (dari galeri)<input type="file" id="modalFileInput" accept="image/*"></label>
-            <img id="modalPreviewImg" class="preview-img" alt="Preview Gambar">
-            <div class="modal-buttons">
-                <button id="modalConfirmBtn" class="modal-primary">Simpan</button>
-                <button id="modalCancelBtn" class="modal-secondary">Batal</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="confirmModal" class="modal-overlay confirm-modal hidden">
-        <div class="modal-content">
-            <div class="modal-icon">🗑️</div>
-            <h3 id="confirmTitle" style="text-align:center;">Hapus?</h3>
-            <p id="confirmText" class="modal-text">Yakin mau hapus ini?</p>
-            <div class="modal-buttons">
-                <button id="confirmOkBtn" class="btn-confirm-ok">Hapus</button>
-                <button id="confirmCancelBtn" class="btn-confirm-cancel">Batal</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="statusModal" class="modal-overlay status-modal hidden">
-        <div class="modal-content">
-            <div class="status-icon" id="statusIcon">📩</div>
-            <h3 class="status-title" id="statusTitle">Status Request</h3>
-            <div class="status-badge-display" id="statusBadgeDisplay"></div>
-            <p class="status-desc" id="statusDesc">Menunggu respon dari Owner</p>
-            <div class="modal-buttons">
-                <button id="statusCloseBtn" class="modal-primary">Tutup</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Add to Playlist Modal (untuk user) -->
-    <div id="addToPlaylistModal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3>📁 Tambah ke Playlist</h3>
-            <p style="font-size:13px;color:#888;margin-bottom:14px;">Pilih playlist tujuan untuk lagu ini</p>
-            <select id="addToPlaylistSelect" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font-size:14px;margin-bottom:12px;"></select>
-            <div class="modal-buttons">
-                <button id="addToPlaylistConfirmBtn" class="modal-primary">Tambah</button>
-                <button id="addToPlaylistCancelBtn" class="modal-secondary">Batal</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="container">
-
-        <div class="header">
-            <div class="logo">
-                <h1>PLAY <span>MUSIK</span></h1>
-                <p>KOLEKSI • REQUEST LAGU</p>
-            </div>
-            <div class="header-actions">
-                <button class="account-btn" id="accountBtn">👤</button>
-                <button class="request-btn" id="requestBtn">
-                    📩
-                    <span class="badge-notif hidden" id="notifBadge">0</span>
-                </button>
-                <button class="add-btn" id="toggleOwnerBtn">+</button>
-            </div>
-        </div>
-
-        <div class="banner">
-            <div class="badge">🎧 MUSIK MODE</div>
-            <h2>PUTAR TERUS,<br>TANPA BATAS.</h2>
-            <p><span id="trackCount">0 Lagu</span> • <span id="playlistCount">0 Playlist</span></p>
-        </div>
-
-        <div id="homeSection">
-            <div class="section">
-                <div class="section-title">
-                    <h3>PLAYLIST KAMU</h3>
-                    <a id="viewAll">Lihat Semua</a>
-                </div>
-                <div class="playlist-grid" id="playlistGrid"></div>
-            </div>
-
-            <div class="song-title" id="songTitleContainer">
-                <span id="songTitle">SEMUA LAGU</span>
-                <span id="backLink" class="back-link hidden">← Kembali</span>
-            </div>
-
-            <input id="searchBox" type="text" placeholder="Cari lagu..." style="width:100%;padding:14px;border:none;border-radius:14px;margin-bottom:18px;font-size:15px;outline:none;background:white;box-shadow:0 8px 18px rgba(0,0,0,.08);">
-
-            <ul class="song-list" id="playlist"></ul>
-        </div>
-
-        <div id="requestSection">
-            <div class="section">
-                <div class="section-title">
-                    <h3 style="border-left-color:#f1c40f;">📩 REQUEST SAYA</h3>
-                    <span style="font-size:12px;color:#888;" id="requestCountUser">0 request</span>
-                </div>
-                <div id="userRequestList"></div>
-            </div>
-        </div>
-
-        <div id="koleksiSection" class="hidden">
-            <div class="koleksi-title">⭐ LAGU FAVORIT</div>
-            <div class="koleksi-grid" id="koleksiGrid"></div>
-        </div>
-
-        <div id="devSection" class="hidden">
-            <div class="koleksi-title" style="border-left-color:#2d7cff;">🛠️ INFO DEVELOPER</div>
-            <div class="dev-block">
-                <h4>📢 Update Terbaru</h4>
-                <div id="devUpdatesList"></div>
-            </div>
-            <div class="dev-block">
-                <h4>🔗 Sosial Media</h4>
-                <div id="devSocialsList"></div>
-            </div>
-        </div>
-
-        <div id="spotifyContainer" class="hidden">
-            <div class="platform-label" id="platformLabel">▶️ Memutar di Spotify</div>
-            <iframe id="spotifyIframe" src="" width="100%" height="152" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media;"></iframe>
-        </div>
-
-        <div id="ownerPanel" class="hidden">
-            <h2>🔑 OWNER PANEL <span class="badge-owner">OWNER</span></h2>
-            
-            <h4 style="color:#2d7cff;margin-bottom:10px;">➕ Tambah Lagu</h4>
-            <select id="playlistSelect"><option value="">Pilih Playlist tujuan...</option></select>
-            <input id="inputTitle" placeholder="Judul Lagu">
-            <input id="inputArtist" placeholder="Artis">
-            <input id="inputGenre" placeholder="Genre">
-            <input id="inputUrl" placeholder="https://open.spotify.com/track/... atau link lain">
-            <button id="addBtn" style="width:100%;padding:14px;background:#2d7cff;color:white;border:none;border-radius:12px;font-weight:bold;cursor:pointer;margin-bottom:16px;">➕ Tambah Lagu</button>
-
-            <div class="edit-music-panel">
-                <h4>✎ Edit Lagu yang Sudah Ada</h4>
-                <select id="editSongSelect"><option value="">Pilih Lagu...</option></select>
-                <button class="btn-edit-music" id="editExistingSongBtn">✎ Edit Lagu</button>
-            </div>
-
-            <div class="btn-group" style="margin-top:12px;">
-                <button id="clearBtn">🗑️ Hapus Semua</button>
-                <button id="resetDefaultBtn">🔄 Reset</button>
-            </div>
-
-            <div style="margin-top:24px; border-top:2px dashed #ddd; padding-top:18px;">
-                <h3 style="color:#f1c40f; margin-bottom:14px; font-size:16px;">
-                    📩 Request Member 
-                    <span class="req-badge" id="requestCount">0</span>
-                </h3>
-                <div id="requestList"></div>
-            </div>
-
-            <div style="margin-top:24px; border-top:2px dashed #ddd; padding-top:18px;">
-                <h3 style="color:#2d7cff; margin-bottom:14px; font-size:16px;">🛠️ Kelola Info Developer</h3>
-
-                <div class="dev-manage-panel">
-                    <h4>📢 Update / Pengumuman</h4>
-                    <input id="devUpdateInput" placeholder="Tulis update terbaru...">
-                    <button class="btn-edit-music" id="devUpdateAddBtn" style="background:#2d7cff;">➕ Tambah Update</button>
-                    <div class="dev-manage-list" id="devUpdateManageList"></div>
-                </div>
-
-                <div class="dev-manage-panel" style="margin-top:14px;">
-                    <h4>🔗 Link Sosial Media</h4>
-                    <input id="devSocialLabel" placeholder="Nama (mis: TikTok)">
-                    <input id="devSocialIcon" placeholder="Emoji ikon (mis: 🎵)">
-                    <input id="devSocialUrl" placeholder="https://tiktok.com/@lumzss_">
-                    <button class="btn-edit-music" id="devSocialAddBtn" style="background:#2d7cff;">➕ Tambah Link</button>
-                    <div class="dev-manage-list" id="devSocialManageList"></div>
-                </div>
-            </div>
-        </div>
-
-        <div class="dev-credit"><span class="heart">❤</span> DEV By <span>LummXD</span> <span class="heart">❤</span></div>
-        <div style="height:90px"></div>
-
-        <div class="bottom-nav">
-            <button class="active" id="navHome"><span>🏠</span>HOME</button>
-            <button id="navKoleksi"><span>⭐</span>FAVORIT</button>
-            <button id="navRequests"><span>📩</span>REQUEST</button>
-            <button id="navDev"><span>🛠️</span>DEV</button>
-            <button id="ownerToggle"><span>🔑</span>OWNER</button>
-        </div>
-
-    </div>
-
-    <script>
-        (function() {
-            'use strict';
-
-            const STORAGE_KEY = 'playlistAppData';
-            const FAVORITES_KEY = 'favoriteSongs';
-            const REQUESTS_KEY = 'songRequests';
-            const OWNER_PASSWORD = 'LummXD112';
-            const USER_ID_KEY = 'userId';
-            const ACCOUNTS_KEY = 'appAccounts';
-            const SESSION_KEY = 'appSession';
-            const DEV_INFO_KEY = 'devInfo';
-
-            const DEFAULT_DATA = {
-                playlists: [{
-                    id: 1,
-                    name: 'Pop Hits',
-                    image: 'https://picsum.photos/250/250?random=10',
-                    songs: [
-                        { id: 101, title: 'Blinding Lights', artist: 'The Weeknd', genre: 'Pop', url: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT' },
-                        { id: 102, title: 'Shape of You', artist: 'Ed Sheeran', genre: 'Pop', url: 'https://open.spotify.com/track/3n3Ppam7vgaVa1iaRUc9Lp' },
-                        { id: 103, title: 'Starboy', artist: 'The Weeknd', genre: 'Pop', url: 'https://open.spotify.com/track/7MXVkk9YMctZqd1Srtv4MB' },
-                        { id: 104, title: 'Levitating', artist: 'Dua Lipa', genre: 'Pop', url: 'https://open.spotify.com/track/39LLxExYz6ewLAcYrzQQyP' }
-                    ]
-                }, {
-                    id: 2,
-                    name: 'Rock Classics',
-                    image: 'https://picsum.photos/250/250?random=11',
-                    songs: [
-                        { id: 201, title: 'Bohemian Rhapsody', artist: 'Queen', genre: 'Rock', url: 'https://open.spotify.com/track/2takcwOaAZWiXQijPHIx7B' },
-                        { id: 202, title: 'Smells Like Teen Spirit', artist: 'Nirvana', genre: 'Rock', url: 'https://open.spotify.com/track/1xK0t7IXkqC3PjaeUY2zGh' },
-                        { id: 203, title: 'Sweet Child O\' Mine', artist: 'Guns N\' Roses', genre: 'Rock', url: 'https://open.spotify.com/track/7o2CTH4ctstm8TNelqjb51' },
-                        { id: 204, title: 'Hotel California', artist: 'Eagles', genre: 'Rock', url: 'https://open.spotify.com/track/40riOy7x9W7GXjyGp4pjAv' }
-                    ]
-                }, {
-                    id: 3,
-                    name: 'Hip Hop',
-                    image: 'https://picsum.photos/250/250?random=12',
-                    songs: [
-                        { id: 301, title: 'Sicko Mode', artist: 'Travis Scott', genre: 'Hip Hop', url: 'https://open.spotify.com/track/2xLMifQCjDGFmkHkpNLD9h' },
-                        { id: 302, title: 'God\'s Plan', artist: 'Drake', genre: 'Hip Hop', url: 'https://open.spotify.com/track/6DCZcSspjsKoFjzjrWoCdn' },
-                        { id: 303, title: 'Lose Yourself', artist: 'Eminem', genre: 'Hip Hop', url: 'https://open.spotify.com/track/5Z01UMMf7V1o0MzF86s6WJ' },
-                        { id: 304, title: 'HUMBLE.', artist: 'Kendrick Lamar', genre: 'Hip Hop', url: 'https://open.spotify.com/track/7KXjTSCq5nL1LoYtL7XAwS' }
-                    ]
-                }, {
-                    id: 4,
-                    name: 'Indie',
-                    image: 'https://picsum.photos/250/250?random=13',
-                    songs: [
-                        { id: 401, title: 'Heat Waves', artist: 'Glass Animals', genre: 'Indie', url: 'https://open.spotify.com/track/6CDzDgIUqeDY5g8ujExx2f' },
-                        { id: 402, title: 'Do I Wanna Know?', artist: 'Arctic Monkeys', genre: 'Indie', url: 'https://open.spotify.com/track/5Fd6KjYcGM4zUy9bCtCYJT' },
-                        { id: 403, title: 'Riptide', artist: 'Vance Joy', genre: 'Indie', url: 'https://open.spotify.com/track/3JvrhDOgAt6p7K8mDyZwRd' },
-                        { id: 404, title: 'Electric Feel', artist: 'MGMT', genre: 'Indie', url: 'https://open.spotify.com/track/3FtYbEfBqAlGO46NUDQSAt' }
-                    ]
-                }, {
-                    id: 5,
-                    name: 'EDM',
-                    image: 'https://picsum.photos/250/250?random=14',
-                    songs: [
-                        { id: 501, title: 'Fade', artist: 'Alan Walker', genre: 'EDM', url: 'https://open.spotify.com/track/4s2T6VieX7siY2VJjbsN4s' },
-                        { id: 502, title: 'Titanium', artist: 'David Guetta ft. Sia', genre: 'EDM', url: 'https://open.spotify.com/track/0TDLhhLlJ54l0xA0e9Nv6v' },
-                        { id: 503, title: 'Animals', artist: 'Martin Garrix', genre: 'EDM', url: 'https://open.spotify.com/track/2bLnoIwoOEnVNz2FFEAi53' },
-                        { id: 504, title: 'Wake Me Up', artist: 'Avicii', genre: 'EDM', url: 'https://open.spotify.com/track/0nrRP2bk19rLc0orkWPQk2' }
-                    ]
-                }, {
-                    id: 6,
-                    name: 'K-Pop',
-                    image: 'https://picsum.photos/250/250?random=15',
-                    songs: [
-                        { id: 601, title: 'Dynamite', artist: 'BTS', genre: 'K-Pop', url: 'https://open.spotify.com/track/5vQjC4VwjzKxuzLp9bGcP8' },
-                        { id: 602, title: 'How You Like That', artist: 'BLACKPINK', genre: 'K-Pop', url: 'https://open.spotify.com/track/5lK8Z8z2j2n4lFhTZ5lBqA' },
-                        { id: 603, title: 'Boy With Luv', artist: 'BTS ft. Halsey', genre: 'K-Pop', url: 'https://open.spotify.com/track/5lK8Z8z2j2n4lFhTZ5lBqA' },
-                        { id: 604, title: 'Kill This Love', artist: 'BLACKPINK', genre: 'K-Pop', url: 'https://open.spotify.com/track/5lK8Z8z2j2n4lFhTZ5lBqA' }
-                    ]
-                }, {
-                    id: 7,
-                    name: 'Jazz & Blues',
-                    image: 'https://picsum.photos/250/250?random=16',
-                    songs: [
-                        { id: 701, title: 'Take Five', artist: 'Dave Brubeck', genre: 'Jazz', url: 'https://open.spotify.com/track/1Yw1c0u5QQfLrsh4DpS9pF' },
-                        { id: 702, title: 'So What', artist: 'Miles Davis', genre: 'Jazz', url: 'https://open.spotify.com/track/5lK8Z8z2j2n4lFhTZ5lBqA' },
-                        { id: 703, title: 'The Thrill Is Gone', artist: 'B.B. King', genre: 'Blues', url: 'https://open.spotify.com/track/5lK8Z8z2j2n4lFhTZ5lBqA' },
-                        { id: 704, title: 'Summertime', artist: 'Ella Fitzgerald', genre: 'Jazz', url: 'https://open.spotify.com/track/5lK8Z8z2j2n4lFhTZ5lBqA' }
-                    ]
-                }, {
-                    id: 8,
-                    name: 'Lo-Fi & Chill',
-                    image: 'https://picsum.photos/250/250?random=17',
-                    songs: [
-                        { id: 801, title: 'lofi hip hop radio', artist: 'ChilledCow', genre: 'Lo-Fi', url: 'https://open.spotify.com/track/5lK8Z8z2j2n4lFhTZ5lBqA' },
-                        { id: 802, title: 'Nightfall', artist: 'Kupla', genre: 'Lo-Fi', url: 'https://open.spotify.com/track/5lK8Z8z2j2n4lFhTZ5lBqA' },
-                        { id: 803, title: 'Dreamy', artist: 'Elijah Who', genre: 'Lo-Fi', url: 'https://open.spotify.com/track/5lK8Z8z2j2n4lFhTZ5lBqA' },
-                        { id: 804, title: 'Sunset', artist: 'Jinsang', genre: 'Lo-Fi', url: 'https://open.spotify.com/track/5lK8Z8z2j2n4lFhTZ5lBqA' }
-                    ]
-                }]
-            };
-
-            // Tambahan playlist dengan link YouTube & SoundCloud sebagai contoh
-            const EXTRA_PLAYLISTS = [{
-                id: 9,
-                name: 'YouTube Hits',
-                image: 'https://picsum.photos/250/250?random=18',
-                songs: [
-                    { id: 901, title: 'Numb', artist: 'Linkin Park', genre: 'Rock', url: 'https://www.youtube.com/watch?v=kXYiU_JCYtU' },
-                    { id: 902, title: 'Gangnam Style', artist: 'PSY', genre: 'K-Pop', url: 'https://www.youtube.com/watch?v=9bZkp7q19f0' },
-                    { id: 903, title: 'Despacito', artist: 'Luis Fonsi ft. Daddy Yankee', genre: 'Reggaeton', url: 'https://www.youtube.com/watch?v=kJQP7kiw5Fk' },
-                    { id: 904, title: 'See You Again', artist: 'Wiz Khalifa ft. Charlie Puth', genre: 'Pop', url: 'https://www.youtube.com/watch?v=RgKAFK5djSk' }
-                ]
-            }, {
-                id: 10,
-                name: 'SoundCloud Gems',
-                image: 'https://picsum.photos/250/250?random=19',
-                songs: [
-                    { id: 1001, title: 'Closer', artist: 'The Chainsmokers ft. Halsey', genre: 'Pop', url: 'https://soundcloud.com/thechainsmokers/closer-ft-halsey' },
-                    { id: 1002, title: 'Alone', artist: 'Marshmello', genre: 'EDM', url: 'https://soundcloud.com/marshmello/alone' },
-                    { id: 1003, title: 'Faded', artist: 'Alan Walker', genre: 'EDM', url: 'https://soundcloud.com/alanwalker/faded' },
-                    { id: 1004, title: 'Let Me Down Slowly', artist: 'Alec Benjamin', genre: 'Pop', url: 'https://soundcloud.com/alecbenjamin/let-me-down-slowly' }
-                ]
-            }];
-
-            const DEFAULT_DEV_INFO = {
-                updates: [
-                    { id: 1, text: '🎉 Sekarang support YouTube, SoundCloud, Apple Music & Deezer!', date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) },
-                    { id: 2, text: '📀 Playlist baru: K-Pop, Jazz & Blues, Lo-Fi, YouTube Hits, SoundCloud Gems', date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) }
-                ],
-                socials: [
-                    { id: 1, label: 'TikTok', icon: '🎵', url: 'https://www.tiktok.com/@lumzss_' }
-                ]
-            };
-
-            let data = null;
-            let accounts = [];
-            let currentAccount = null;
-            let devInfo = null;
-            let currentPlaylistId = null;
-            let currentSearch = '';
-            let tempImageData = null;
-            let isOwnerMode = false;
-            let currentPage = 'home';
-            let favorites = [];
-            let songRequests = [];
-            let editingSongId = null;
-            let editingPlaylistId = null;
-            let confirmCallback = null;
-            let userId = null;
-            let currentSongForAdd = null;
-
-            function getUserId() {
-                let id = localStorage.getItem(USER_ID_KEY);
-                if (!id) {
-                    id = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6);
-                    localStorage.setItem(USER_ID_KEY, id);
-                }
-                return id;
-            }
-
-            userId = getUserId();
-
-            const body = document.body;
-            const playlistGrid = document.getElementById('playlistGrid');
-            const songList = document.getElementById('playlist');
-            const songTitle = document.getElementById('songTitle');
-            const backLink = document.getElementById('backLink');
-            const trackCount = document.getElementById('trackCount');
-            const playlistCount = document.getElementById('playlistCount');
-            const searchBox = document.getElementById('searchBox');
-            const homeSection = document.getElementById('homeSection');
-            const requestSection = document.getElementById('requestSection');
-            const userRequestList = document.getElementById('userRequestList');
-            const requestCountUser = document.getElementById('requestCountUser');
-            const koleksiSection = document.getElementById('koleksiSection');
-            const koleksiGrid = document.getElementById('koleksiGrid');
-            const ownerPanel = document.getElementById('ownerPanel');
-            const playlistSelect = document.getElementById('playlistSelect');
-            const inputTitle = document.getElementById('inputTitle');
-            const inputArtist = document.getElementById('inputArtist');
-            const inputGenre = document.getElementById('inputGenre');
-            const inputUrl = document.getElementById('inputUrl');
-            const addBtn = document.getElementById('addBtn');
-            const clearBtn = document.getElementById('clearBtn');
-            const resetDefaultBtn = document.getElementById('resetDefaultBtn');
-            const ownerToggle = document.getElementById('ownerToggle');
-            const toggleOwnerBtn = document.getElementById('toggleOwnerBtn');
-            const viewAll = document.getElementById('viewAll');
-            const navHome = document.getElementById('navHome');
-            const navKoleksi = document.getElementById('navKoleksi');
-            const navRequests = document.getElementById('navRequests');
-            const requestBtn = document.getElementById('requestBtn');
-            const requestModal = document.getElementById('requestModal');
-            const reqJudul = document.getElementById('reqJudul');
-            const reqArtis = document.getElementById('reqArtis');
-            const requestConfirmBtn = document.getElementById('requestConfirmBtn');
-            const requestCancelBtn = document.getElementById('requestCancelBtn');
-            const requestList = document.getElementById('requestList');
-            const requestCount = document.getElementById('requestCount');
-            const notifBadge = document.getElementById('notifBadge');
-            const spotifyContainer = document.getElementById('spotifyContainer');
-            const spotifyIframe = document.getElementById('spotifyIframe');
-            const platformLabel = document.getElementById('platformLabel');
-            const modalOverlay = document.getElementById('modalOverlay');
-            const modalTitle = document.getElementById('modalTitle');
-            const modalInputName = document.getElementById('modalInputName');
-            const modalFileInput = document.getElementById('modalFileInput');
-            const modalPreviewImg = document.getElementById('modalPreviewImg');
-            const modalConfirmBtn = document.getElementById('modalConfirmBtn');
-            const modalCancelBtn = document.getElementById('modalCancelBtn');
-            const editSongModal = document.getElementById('editSongModal');
-            const editSongTitle = document.getElementById('editSongTitle');
-            const editSongArtist = document.getElementById('editSongArtist');
-            const editSongGenre = document.getElementById('editSongGenre');
-            const editSongUrl = document.getElementById('editSongUrl');
-            const editSongConfirmBtn = document.getElementById('editSongConfirmBtn');
-            const editSongCancelBtn = document.getElementById('editSongCancelBtn');
-            const editPlaylistModal = document.getElementById('editPlaylistModal');
-            const editPlaylistName = document.getElementById('editPlaylistName');
-            const editPlaylistFile = document.getElementById('editPlaylistFile');
-            const editPlaylistPreview = document.getElementById('editPlaylistPreview');
-            const editPlaylistConfirmBtn = document.getElementById('editPlaylistConfirmBtn');
-            const editPlaylistCancelBtn = document.getElementById('editPlaylistCancelBtn');
-            const passwordModal = document.getElementById('passwordModal');
-            const passwordInput = document.getElementById('passwordInput');
-            const passwordConfirmBtn = document.getElementById('passwordConfirmBtn');
-            const passwordCancelBtn = document.getElementById('passwordCancelBtn');
-            const notificationEl = document.getElementById('notification');
-            const editSongSelect = document.getElementById('editSongSelect');
-            const editExistingSongBtn = document.getElementById('editExistingSongBtn');
-            const confirmModal = document.getElementById('confirmModal');
-            const confirmTitle = document.getElementById('confirmTitle');
-            const confirmText = document.getElementById('confirmText');
-            const confirmOkBtn = document.getElementById('confirmOkBtn');
-            const confirmCancelBtn = document.getElementById('confirmCancelBtn');
-            const statusModal = document.getElementById('statusModal');
-            const statusIcon = document.getElementById('statusIcon');
-            const statusTitle = document.getElementById('statusTitle');
-            const statusDesc = document.getElementById('statusDesc');
-            const statusBadgeDisplay = document.getElementById('statusBadgeDisplay');
-            const statusCloseBtn = document.getElementById('statusCloseBtn');
-            const addToPlaylistModal = document.getElementById('addToPlaylistModal');
-            const addToPlaylistSelect = document.getElementById('addToPlaylistSelect');
-            const addToPlaylistConfirmBtn = document.getElementById('addToPlaylistConfirmBtn');
-            const addToPlaylistCancelBtn = document.getElementById('addToPlaylistCancelBtn');
-
-            const accountBtn = document.getElementById('accountBtn');
-            const accountModal = document.getElementById('accountModal');
-            const authView = document.getElementById('authView');
-            const profileView = document.getElementById('profileView');
-            const authTabLogin = document.getElementById('authTabLogin');
-            const authTabRegister = document.getElementById('authTabRegister');
-            const authFormLogin = document.getElementById('authFormLogin');
-            const authFormRegister = document.getElementById('authFormRegister');
-            const loginUsername = document.getElementById('loginUsername');
-            const loginPassword = document.getElementById('loginPassword');
-            const loginConfirmBtn = document.getElementById('loginConfirmBtn');
-            const authCancelBtn = document.getElementById('authCancelBtn');
-            const registerUsername = document.getElementById('registerUsername');
-            const registerPassword = document.getElementById('registerPassword');
-            const registerPasswordConfirm = document.getElementById('registerPasswordConfirm');
-            const registerConfirmBtn = document.getElementById('registerConfirmBtn');
-            const authCancelBtn2 = document.getElementById('authCancelBtn2');
-            const profileAvatar = document.getElementById('profileAvatar');
-            const profileUsername = document.getElementById('profileUsername');
-            const profileSince = document.getElementById('profileSince');
-            const logoutBtn = document.getElementById('logoutBtn');
-
-            const navDev = document.getElementById('navDev');
-            const devSection = document.getElementById('devSection');
-            const devUpdatesList = document.getElementById('devUpdatesList');
-            const devSocialsList = document.getElementById('devSocialsList');
-            const devUpdateInput = document.getElementById('devUpdateInput');
-            const devUpdateAddBtn = document.getElementById('devUpdateAddBtn');
-            const devUpdateManageList = document.getElementById('devUpdateManageList');
-            const devSocialLabel = document.getElementById('devSocialLabel');
-            const devSocialIcon = document.getElementById('devSocialIcon');
-            const devSocialUrl = document.getElementById('devSocialUrl');
-            const devSocialAddBtn = document.getElementById('devSocialAddBtn');
-            const devSocialManageList = document.getElementById('devSocialManageList');
-
-            let notificationTimeout = null;
-
-            function showNotification(msg, type = 'warning') {
-                if (notificationTimeout) { clearTimeout(notificationTimeout);
-                    notificationEl.classList.remove('show'); }
-                notificationEl.textContent = msg;
-                notificationEl.className = '';
-                if (type === 'success') notificationEl.classList.add('success');
-                else notificationEl.classList.add('warning');
-                requestAnimationFrame(() => notificationEl.classList.add('show'));
-                notificationTimeout = setTimeout(() => notificationEl.classList.remove('show'), 3000);
-            }
-
-            function showConfirm(title, text, callback) {
-                confirmTitle.textContent = title;
-                confirmText.textContent = text;
-                confirmCallback = callback;
-                confirmModal.classList.remove('hidden');
-            }
-
-            function closeConfirm() {
-                confirmModal.classList.add('hidden');
-                confirmCallback = null;
-            }
-
-            confirmOkBtn.addEventListener('click', function() {
-                if (confirmCallback) { confirmCallback(); }
-                closeConfirm();
-            });
-
-            confirmCancelBtn.addEventListener('click', closeConfirm);
-
-            function showStatusModal(status, judul, artis) {
-                const statusMap = {
-                    'pending': { icon: '⏳', title: 'Menunggu Respon', desc: 'Request kamu menunggu konfirmasi dari Owner', badge: 'PENDING' },
-                    'accepted': { icon: '✅', title: 'Diterima! 🎉', desc: 'Request kamu sudah diterima! Owner akan segera menambahkan ke playlist.', badge: 'ACCEPTED' },
-                    'rejected': { icon: '❌', title: 'Ditolak', desc: 'Maaf, request kamu ditolak oleh Owner. Coba request lagu lain!', badge: 'REJECTED' }
-                };
-                const info = statusMap[status] || statusMap['pending'];
-                statusIcon.textContent = info.icon;
-                statusTitle.textContent = info.title;
-                statusDesc.textContent = info.desc;
-                statusBadgeDisplay.innerHTML = `<span class="req-status ${status}">${info.badge}</span>`;
-                statusModal.classList.remove('hidden');
-            }
-
-            statusCloseBtn.addEventListener('click', function() {
-                statusModal.classList.add('hidden');
-            });
-
-            function loadFavorites() {
-                try { favorites = JSON.parse(localStorage.getItem(FAVORITES_KEY)) || []; } catch (_) { favorites = []; }
-                if (!Array.isArray(favorites)) favorites = [];
-            }
-
-            function saveFavorites() { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)); }
-
-            function toggleFavorite(id) {
-                const idx = favorites.indexOf(id);
-                if (idx === -1) favorites.push(id);
-                else favorites.splice(idx, 1);
-                saveFavorites();
-                if (currentPage === 'home') renderSongList();
-                else renderKoleksi();
-                updateCounts();
-            }
-
-            function isFavorite(id) { return favorites.indexOf(id) !== -1; }
-
-            function loadRequests() {
-                try { 
-                    const stored = localStorage.getItem(REQUESTS_KEY);
-                    if (stored) {
-                        const parsed = JSON.parse(stored);
-                        if (Array.isArray(parsed)) {
-                            songRequests = parsed.map(r => ({
-                                ...r,
-                                status: r.status || 'pending',
-                                userId: r.userId || 'unknown'
-                            }));
-                            return;
-                        }
-                    }
-                } catch (_) {}
-                songRequests = [];
-            }
-
-            function saveRequests() { 
-                localStorage.setItem(REQUESTS_KEY, JSON.stringify(songRequests)); 
-                updateNotifBadge();
-            }
-
-            function updateNotifBadge() {
-                const pending = songRequests.filter(r => r.status === 'pending').length;
-                if (pending > 0 && isOwnerMode) {
-                    notifBadge.textContent = pending;
-                    notifBadge.classList.remove('hidden');
-                } else {
-                    notifBadge.classList.add('hidden');
-                }
-            }
-
-            function addRequest(judul, artis) {
-                judul = judul.trim();
-                artis = artis.trim();
-                if (!judul || !artis) { showNotification('Judul dan Artis harus diisi!', 'warning'); return false; }
-                const now = new Date();
-                const waktu = now.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-                const newRequest = { 
-                    id: Date.now() + Math.random() * 1000, 
-                    judul, 
-                    artis, 
-                    waktu: waktu,
-                    status: 'pending',
-                    userId: userId,
-                    username: currentAccount ? currentAccount.username : null
-                };
-                songRequests.push(newRequest);
-                saveRequests();
-                renderRequests();
-                renderUserRequests();
-                showNotification('✅ Request berhasil dikirim! Cek status di tab REQUEST', 'success');
-                reqJudul.value = '';
-                reqArtis.value = '';
-                closeRequestModal();
-                showStatusModal('pending', judul, artis);
-                return true;
-            }
-
-            function acceptRequest(id) {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                const req = songRequests.find(r => r.id === id);
-                if (!req) { showNotification('❌ Request tidak ditemukan!', 'warning'); return; }
-                
-                showConfirm('Terima Request?', `Yakin mau terima request "${req.judul}" dari ${req.artis}?`, function() {
-                    req.status = 'accepted';
-                    saveRequests();
-                    renderRequests();
-                    renderUserRequests();
-                    showNotification(`✅ Request "${req.judul}" diterima!`, 'success');
-                    playlistSelect.value = '';
-                    inputTitle.value = req.judul;
-                    inputArtist.value = req.artis;
-                    inputGenre.value = '';
-                    inputUrl.value = '';
-                    switchPage('owner');
-                    showNotification('📝 Isi data lagu lalu klik Tambah Lagu', 'info');
-                });
-            }
-
-            function rejectRequest(id) {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                const req = songRequests.find(r => r.id === id);
-                if (!req) { showNotification('❌ Request tidak ditemukan!', 'warning'); return; }
-                
-                showConfirm('Tolak Request?', `Yakin mau tolak request "${req.judul}" dari ${req.artis}?`, function() {
-                    req.status = 'rejected';
-                    saveRequests();
-                    renderRequests();
-                    renderUserRequests();
-                    showNotification(`❌ Request "${req.judul}" ditolak`, 'warning');
-                });
-            }
-
-            function deleteRequest(id) {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                const req = songRequests.find(r => r.id === id);
-                if (!req) { showNotification('❌ Request tidak ditemukan!', 'warning'); return; }
-                
-                showConfirm('Hapus Request?', `Yakin mau hapus request "${req.judul}"?`, function() {
-                    const idx = songRequests.findIndex(r => r.id === id);
-                    if (idx === -1) return;
-                    songRequests.splice(idx, 1);
-                    saveRequests();
-                    renderRequests();
-                    renderUserRequests();
-                    showNotification('✅ Request dihapus!', 'success');
-                });
-            }
-
-            function renderRequests() {
-                const allRequests = songRequests;
-
-                if (allRequests.length === 0) {
-                    requestList.innerHTML = `<div class="request-empty"><span class="icon">📭</span>Belum ada request dari member</div>`;
-                    requestCount.textContent = '0';
-                } else {
-                    let html = '';
-                    allRequests.forEach(r => {
-                        const statusClass = r.status || 'pending';
-                        const statusLabel = statusClass === 'pending' ? '⏳ PENDING' : 
-                                           statusClass === 'accepted' ? '✅ DITERIMA' : '❌ DITOLAK';
-                        const fromUser = r.username ? ('👤 ' + escapeHtml(r.username)) : (r.userId === userId ? '👤 (Anda)' : '👤 Member');
-                        html += `<div class="request-item" style="border-left-color: ${statusClass === 'pending' ? '#f1c40f' : statusClass === 'accepted' ? '#2d7cff' : '#ff5252'}">
-                            <div class="req-info">
-                                <span class="req-title">🎵 ${escapeHtml(r.judul)} <span class="req-status ${statusClass}">${statusLabel}</span></span>
-                                <span class="req-artist">🎤 ${escapeHtml(r.artis)}</span>
-                                <span class="req-time">⏰ ${r.waktu || ''}</span>
-                                <span class="req-from">${fromUser}</span>
-                            </div>
-                            <div class="req-actions">
-                                ${statusClass === 'pending' ? `
-                                    <button class="req-accept" onclick="window._acceptRequest(${r.id})" title="Terima">✅</button>
-                                    <button class="req-reject" onclick="window._rejectRequest(${r.id})" title="Tolak">❌</button>
-                                ` : ''}
-                                <button class="req-delete" onclick="window._deleteRequest(${r.id})" title="Hapus">✕</button>
-                            </div>
-                        </div>`;
-                    });
-                    requestList.innerHTML = html;
-                    requestCount.textContent = allRequests.length;
-                }
-
-                updateNotifBadge();
-            }
-
-            function renderUserRequests() {
-                const myRequests = songRequests.filter(r => r.userId === userId);
-                
-                if (myRequests.length === 0) {
-                    userRequestList.innerHTML = `
-                        <div class="empty-state">
-                            <div class="icon">📭</div>
-                            <p>Belum ada request yang kamu kirim</p>
-                            <p style="font-size:13px;color:#888;margin-top:8px;">Klik tombol 📩 di atas untuk request lagu</p>
-                        </div>
-                    `;
-                    requestCountUser.textContent = '0 request';
-                } else {
-                    let html = '';
-                    const reversed = [...myRequests].reverse();
-                    reversed.forEach(r => {
-                        const statusClass = r.status || 'pending';
-                        const statusLabel = statusClass === 'pending' ? '⏳ Menunggu' : 
-                                           statusClass === 'accepted' ? '✅ Diterima' : '❌ Ditolak';
-                        const statusColor = statusClass === 'pending' ? '#f1c40f' : 
-                                           statusClass === 'accepted' ? '#2d7cff' : '#ff5252';
-                        const descText = statusClass === 'pending' ? '⏳ Owner akan segera merespon request kamu' :
-                                        statusClass === 'accepted' ? '🎉 Selamat! Request kamu diterima. Owner akan menambahkan ke playlist.' :
-                                        '😔 Maaf, request kamu ditolak. Coba request lagu lain ya!';
-                        
-                        html += `
-                            <div class="user-request-card" style="border-left-color: ${statusColor}">
-                                <div class="req-top">
-                                    <div>
-                                        <div class="req-title">🎵 ${escapeHtml(r.judul)}</div>
-                                        <div class="req-artist">🎤 ${escapeHtml(r.artis)}</div>
-                                        <div class="req-time">⏰ ${r.waktu || ''}</div>
-                                    </div>
-                                    <span class="req-status-big ${statusClass}">${statusLabel}</span>
-                                </div>
-                                <div class="req-desc">${descText}</div>
-                            </div>
-                        `;
-                    });
-                    userRequestList.innerHTML = html;
-                    requestCountUser.textContent = myRequests.length + ' request';
-                }
-            }
-
-            window._acceptRequest = acceptRequest;
-            window._rejectRequest = rejectRequest;
-            window._deleteRequest = deleteRequest;
-
-            function populateEditSongSelect() {
-                const allSongs = getAllSongs();
-                let html = '<option value="">Pilih Lagu...</option>';
-                allSongs.forEach(s => {
-                    const platform = detectPlatform(s.url);
-                    const platLabel = platform ? ' [' + platform + ']' : '';
-                    html += `<option value="${s.id}">${escapeHtml(s.title)} - ${escapeHtml(s.artist)}${platLabel} (${escapeHtml(s.playlistName || '')})</option>`;
-                });
-                editSongSelect.innerHTML = html;
-            }
-
-            function escapeHtml(text) {
-                if (!text) return '';
-                const div = document.createElement('div');
-                div.textContent = text;
-                return div.innerHTML;
-            }
-
-            /* ================= DETEKSI PLATFORM ================= */
-            function detectPlatform(url) {
-                if (!url) return null;
-                const u = url.toLowerCase();
-                if (u.includes('open.spotify.com') || u.includes('spotify.com')) return 'Spotify';
-                if (u.includes('youtube.com') || u.includes('youtu.be')) return 'YouTube';
-                if (u.includes('soundcloud.com')) return 'SoundCloud';
-                if (u.includes('music.apple.com') || u.includes('apple.com/music')) return 'Apple Music';
-                if (u.includes('deezer.com')) return 'Deezer';
-                if (u.includes('tidal.com')) return 'Tidal';
-                if (u.includes('bandcamp.com')) return 'Bandcamp';
-                return 'Lainnya';
-            }
-
-            function getPlatformIcon(platform) {
-                const icons = {
-                    'Spotify': '🟢',
-                    'YouTube': '🔴',
-                    'SoundCloud': '🟠',
-                    'Apple Music': '🔴',
-                    'Deezer': '🟣',
-                    'Tidal': '🔵',
-                    'Bandcamp': '🟤',
-                    'Lainnya': '🔗'
-                };
-                return icons[platform] || '🔗';
-            }
-
-            function getPlatformBadgeClass(platform) {
-                const map = {
-                    'Spotify': 'spotify',
-                    'YouTube': 'youtube',
-                    'SoundCloud': 'soundcloud',
-                    'Apple Music': 'apple',
-                    'Deezer': 'deezer'
-                };
-                return map[platform] || 'other';
-            }
-
-            function getEmbedUrl(url) {
-                if (!url) return null;
-                const platform = detectPlatform(url);
-                
-                // Spotify
-                if (platform === 'Spotify') {
-                    const match = url.match(/track\/([a-zA-Z0-9]+)/);
-                    if (match) return { embed: `https://open.spotify.com/embed/track/${match[1]}`, platform: 'Spotify' };
-                }
-                
-                // YouTube
-                if (platform === 'YouTube') {
-                    let videoId = null;
-                    let match = url.match(/v=([a-zA-Z0-9_-]{11})/);
-                    if (match) videoId = match[1];
-                    else {
-                        match = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
-                        if (match) videoId = match[1];
-                    }
-                    if (videoId) return { embed: `https://www.youtube.com/embed/${videoId}`, platform: 'YouTube' };
-                }
-                
-                // SoundCloud - kita pakai embed player
-                if (platform === 'SoundCloud') {
-                    // SoundCloud bisa pakai oEmbed, tapi kita pakai link langsung ke player
-                    // Karena iframe SoundCloud butuh widget, kita pakai redirect ke halaman
-                    return { embed: null, platform: 'SoundCloud', direct: url };
-                }
-                
-                // Apple Music - bisa pakai embed
-                if (platform === 'Apple Music') {
-                    // Apple Music embed: https://embed.music.apple.com/...
-                    const match = url.match(/\/album\/([^\/]+)\/(\d+)/) || url.match(/\/track\/([^\/]+)\/(\d+)/);
-                    if (match) {
-                        const id = match[2];
-                        return { embed: `https://embed.music.apple.com/embed/track/${id}`, platform: 'Apple Music' };
-                    }
-                }
-                
-                // Deezer
-                if (platform === 'Deezer') {
-                    const match = url.match(/\/track\/(\d+)/);
-                    if (match) return { embed: `https://widget.deezer.com/widget/auto/track/${match[1]}`, platform: 'Deezer' };
-                }
-                
-                return { embed: null, platform: platform || 'Lainnya', direct: url };
-            }
-
-            /* ================= AKUN ================= */
-            function loadAccounts() {
-                try { accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY)) || []; } catch (_) { accounts = []; }
-                if (!Array.isArray(accounts)) accounts = [];
-            }
-
-            function saveAccounts() { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); }
-
-            function loadSession() {
-                try {
-                    const s = JSON.parse(localStorage.getItem(SESSION_KEY));
-                    if (s && s.username) {
-                        const acc = accounts.find(a => a.username === s.username);
-                        if (acc) { currentAccount = acc; return; }
-                    }
-                } catch (_) {}
-                currentAccount = null;
-            }
-
-            function saveSession(username) { localStorage.setItem(SESSION_KEY, JSON.stringify({ username })); }
-            function clearSession() { localStorage.removeItem(SESSION_KEY); }
-
-            function updateAccountUI() {
-                if (currentAccount) {
-                    accountBtn.classList.add('logged-in');
-                    accountBtn.textContent = currentAccount.username.charAt(0).toUpperCase();
-                } else {
-                    accountBtn.classList.remove('logged-in');
-                    accountBtn.textContent = '👤';
-                }
-            }
-
-            function switchAuthTab(tab) {
-                if (tab === 'login') {
-                    authTabLogin.classList.add('active');
-                    authTabRegister.classList.remove('active');
-                    authFormLogin.classList.add('active');
-                    authFormRegister.classList.remove('active');
-                } else {
-                    authTabRegister.classList.add('active');
-                    authTabLogin.classList.remove('active');
-                    authFormRegister.classList.add('active');
-                    authFormLogin.classList.remove('active');
-                }
-            }
-
-            function openAccountModal() {
-                accountModal.classList.remove('hidden');
-                if (currentAccount) {
-                    authView.classList.add('hidden');
-                    profileView.classList.remove('hidden');
-                    profileAvatar.textContent = currentAccount.username.charAt(0).toUpperCase();
-                    profileUsername.textContent = currentAccount.username;
-                    profileSince.textContent = 'Bergabung sejak ' + (currentAccount.createdAt || '-');
-                } else {
-                    authView.classList.remove('hidden');
-                    profileView.classList.add('hidden');
-                    switchAuthTab('login');
-                    loginUsername.value = '';
-                    loginPassword.value = '';
-                    registerUsername.value = '';
-                    registerPassword.value = '';
-                    registerPasswordConfirm.value = '';
-                    loginUsername.focus();
-                }
-            }
-
-            function closeAccountModal() { accountModal.classList.add('hidden'); }
-
-            function doRegister() {
-                const username = registerUsername.value.trim();
-                const password = registerPassword.value;
-                const confirmPass = registerPasswordConfirm.value;
-                if (!username || !password) { showNotification('⚠️ Username & password harus diisi!', 'warning'); return; }
-                if (username.length < 3) { showNotification('⚠️ Username minimal 3 karakter!', 'warning'); return; }
-                if (password.length < 4) { showNotification('⚠️ Password minimal 4 karakter!', 'warning'); return; }
-                if (password !== confirmPass) { showNotification('⚠️ Password tidak sama!', 'warning'); return; }
-                if (accounts.find(a => a.username.toLowerCase() === username.toLowerCase())) {
-                    showNotification('❌ Username sudah dipakai, coba yang lain!', 'warning');
-                    return;
-                }
-                const newAccount = {
-                    username,
-                    password,
-                    createdAt: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
-                };
-                accounts.push(newAccount);
-                saveAccounts();
-                currentAccount = newAccount;
-                saveSession(username);
-                updateAccountUI();
-                showNotification('✅ Akun berhasil dibuat! Selamat datang, ' + username, 'success');
-                closeAccountModal();
-            }
-
-            function doLogin() {
-                const username = loginUsername.value.trim();
-                const password = loginPassword.value;
-                if (!username || !password) { showNotification('⚠️ Username & password harus diisi!', 'warning'); return; }
-                const acc = accounts.find(a => a.username.toLowerCase() === username.toLowerCase());
-                if (!acc || acc.password !== password) { showNotification('❌ Username atau password salah!', 'warning'); return; }
-                currentAccount = acc;
-                saveSession(acc.username);
-                updateAccountUI();
-                showNotification('✅ Berhasil masuk, ' + acc.username + '!', 'success');
-                closeAccountModal();
-            }
-
-            function doLogout() {
-                currentAccount = null;
-                clearSession();
-                updateAccountUI();
-                showNotification('👋 Kamu sudah keluar', 'success');
-                closeAccountModal();
-            }
-
-            /* ================= INFO DEVELOPER ================= */
-            function loadDevInfo() {
-                try {
-                    const stored = JSON.parse(localStorage.getItem(DEV_INFO_KEY));
-                    if (stored && Array.isArray(stored.updates) && Array.isArray(stored.socials)) {
-                        devInfo = stored;
-                        return;
-                    }
-                } catch (_) {}
-                devInfo = JSON.parse(JSON.stringify(DEFAULT_DEV_INFO));
-                saveDevInfo();
-            }
-
-            function saveDevInfo() { localStorage.setItem(DEV_INFO_KEY, JSON.stringify(devInfo)); }
-
-            function renderDevSection() {
-                if (devInfo.updates.length === 0) {
-                    devUpdatesList.innerHTML = `<div class="request-empty"><span class="icon">📭</span>Belum ada update</div>`;
-                } else {
-                    const reversed = [...devInfo.updates].reverse();
-                    devUpdatesList.innerHTML = reversed.map(u => `
-                        <div class="update-item">
-                            <span class="update-date">🗓️ ${escapeHtml(u.date || '')}</span>
-                            <div class="update-text">${escapeHtml(u.text)}</div>
-                        </div>
-                    `).join('');
-                }
-                if (devInfo.socials.length === 0) {
-                    devSocialsList.innerHTML = `<div class="request-empty"><span class="icon">🔗</span>Belum ada link sosial media</div>`;
-                } else {
-                    devSocialsList.innerHTML = devInfo.socials.map(s => `
-                        <a class="social-link-item" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">
-                            <span class="social-icon">${escapeHtml(s.icon || '🔗')}</span>
-                            <span class="social-label">${escapeHtml(s.label)}</span>
-                            <span class="social-arrow">→</span>
-                        </a>
-                    `).join('');
-                }
-            }
-
-            function renderDevManage() {
-                devUpdateManageList.innerHTML = devInfo.updates.map(u => `
-                    <div class="dm-item">
-                        <span>${escapeHtml(u.text)}</span>
-                        <button onclick="window._deleteDevUpdate(${u.id})" title="Hapus">✕</button>
-                    </div>
-                `).join('') || '<div style="font-size:12px;color:#888;">Belum ada update</div>';
-
-                devSocialManageList.innerHTML = devInfo.socials.map(s => `
-                    <div class="dm-item">
-                        <span>${escapeHtml(s.icon)} ${escapeHtml(s.label)}</span>
-                        <button onclick="window._deleteDevSocial(${s.id})" title="Hapus">✕</button>
-                    </div>
-                `).join('') || '<div style="font-size:12px;color:#888;">Belum ada link</div>';
-            }
-
-            function addDevUpdate() {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                const text = devUpdateInput.value.trim();
-                if (!text) { showNotification('⚠️ Isi teks update dulu!', 'warning'); return; }
-                devInfo.updates.push({
-                    id: generateId(),
-                    text,
-                    date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
-                });
-                saveDevInfo();
-                renderDevSection();
-                renderDevManage();
-                devUpdateInput.value = '';
-                showNotification('✅ Update ditambahkan!', 'success');
-            }
-
-            function deleteDevUpdate(id) {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                devInfo.updates = devInfo.updates.filter(u => u.id !== id);
-                saveDevInfo();
-                renderDevSection();
-                renderDevManage();
-                showNotification('🗑️ Update dihapus!', 'success');
-            }
-
-            function addDevSocial() {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                const label = devSocialLabel.value.trim();
-                const icon = devSocialIcon.value.trim() || '🔗';
-                const url = devSocialUrl.value.trim();
-                if (!label || !url) { showNotification('⚠️ Nama dan URL harus diisi!', 'warning'); return; }
-                devInfo.socials.push({ id: generateId(), label, icon, url });
-                saveDevInfo();
-                renderDevSection();
-                renderDevManage();
-                devSocialLabel.value = '';
-                devSocialIcon.value = '';
-                devSocialUrl.value = '';
-                showNotification('✅ Link sosial media ditambahkan!', 'success');
-            }
-
-            function deleteDevSocial(id) {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                devInfo.socials = devInfo.socials.filter(s => s.id !== id);
-                saveDevInfo();
-                renderDevSection();
-                renderDevManage();
-                showNotification('🗑️ Link dihapus!', 'success');
-            }
-
-            window._deleteDevUpdate = deleteDevUpdate;
-            window._deleteDevSocial = deleteDevSocial;
-
-            function generateId() { return Date.now() + Math.random() * 10000; }
-
-            function loadData() {
-                try {
-                    const stored = localStorage.getItem(STORAGE_KEY);
-                    if (stored) {
-                        const parsed = JSON.parse(stored);
-                        if (parsed && parsed.playlists && Array.isArray(parsed.playlists) && parsed.playlists.length > 0) {
-                            data = parsed;
-                            // Cek apakah perlu nambah playlist extra
-                            let hasExtra = data.playlists.some(p => p.id === 9 || p.id === 10);
-                            if (!hasExtra) {
-                                data.playlists.push(...EXTRA_PLAYLISTS);
-                                saveData();
-                            }
-                            return;
-                        }
-                    }
-                } catch (_) {}
-                data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-                data.playlists.push(...EXTRA_PLAYLISTS);
-                saveData();
-            }
-
-            function saveData() {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-            }
-
-            function getPlaylist(id) {
-                return data.playlists.find(p => p.id === id) || null;
-            }
-
-            function getAllSongs() {
-                let all = [];
-                data.playlists.forEach(p => {
-                    p.songs.forEach(s => {
-                        all.push({ ...s, playlistId: p.id, playlistName: p.name });
-                    });
-                });
-                return all;
-            }
-
-            function updateCounts() {
-                const total = getAllSongs().length;
-                trackCount.textContent = total + ' Lagu';
-                playlistCount.textContent = data.playlists.length + ' Playlist';
-            }
-
-            function renderPlaylists() {
-                let html = '';
-                data.playlists.forEach(p => {
-                    const imgSrc = p.image || 'https://picsum.photos/250/250?random=' + p.id;
-                    html += `<div class="playlist-card" data-id="${p.id}" onclick="window._selectPlaylist(${p.id})">
-                        <img src="${imgSrc}" alt="${escapeHtml(p.name)}" onerror="this.src='https://picsum.photos/250/250?random=${p.id}'">
-                        <h4>${escapeHtml(p.name)}</h4>
-                        <p>${p.songs.length} Lagu</p>
-                        <div class="playlist-actions">
-                            <button class="playlist-edit-btn" onclick="event.stopPropagation(); window._editPlaylist(${p.id})">✎</button>
-                            <button class="playlist-delete-btn" onclick="event.stopPropagation(); window._deletePlaylist(${p.id})">✕</button>
-                        </div>
-                    </div>`;
-                });
-                html += `<div class="new-playlist" onclick="window._showCreatePlaylist()">
-                    <div class="plus">+</div>
-                    <span>Buat Baru</span>
-                    <div class="owner-tag">🔑 OWNER</div>
-                </div>`;
-                playlistGrid.innerHTML = html;
-                body.classList.toggle('owner-mode', isOwnerMode);
-            }
-
-            function renderSongList() {
-                let songs = [];
-                if (currentPlaylistId === null) {
-                    songs = getAllSongs();
-                    songTitle.textContent = 'SEMUA LAGU';
-                    backLink.classList.add('hidden');
-                } else {
-                    const p = getPlaylist(currentPlaylistId);
-                    if (p) {
-                        songs = p.songs;
-                        songTitle.textContent = p.name.toUpperCase();
-                        backLink.classList.remove('hidden');
-                    } else {
-                        songs = getAllSongs();
-                        songTitle.textContent = 'SEMUA LAGU';
-                        backLink.classList.add('hidden');
-                        currentPlaylistId = null;
-                    }
-                }
-
-                if (currentSearch.trim()) {
-                    const q = currentSearch.toLowerCase().trim();
-                    songs = songs.filter(s => 
-                        s.title.toLowerCase().includes(q) || 
-                        s.artist.toLowerCase().includes(q) ||
-                        (s.genre && s.genre.toLowerCase().includes(q))
-                    );
-                }
-
-                if (songs.length === 0) {
-                    songList.innerHTML = `<div class="empty-state"><div class="icon">🎵</div><p>Belum ada lagu di sini.</p></div>`;
-                    return;
-                }
-
-                let html = '';
-                songs.forEach((s, idx) => {
-                    const fav = isFavorite(s.id);
-                    const platform = detectPlatform(s.url);
-                    const platIcon = getPlatformIcon(platform);
-                    const platClass = getPlatformBadgeClass(platform);
-                    const platLabel = platform ? `<span class="platform-badge ${platClass}">${platIcon} ${platform}</span>` : '';
-                    
-                    html += `<li class="song-item" onclick="window._playSong('${s.url}')">
-                        <div class="song-left">
-                            <div class="song-number">${idx + 1}</div>
-                            <div class="song-info">
-                                <h5>${escapeHtml(s.title)} ${platLabel}</h5>
-                                <span>${escapeHtml(s.artist)}${s.genre ? ' • ' + escapeHtml(s.genre) : ''}</span>
-                            </div>
-                        </div>
-                        <div class="song-actions">
-                            <button class="favorite-btn ${fav ? 'favorited' : ''}" onclick="event.stopPropagation(); window._toggleFavorite(${s.id})">${fav ? '⭐' : '☆'}</button>
-                            <button class="play-btn" onclick="event.stopPropagation(); window._playSong('${s.url}')">▶</button>
-                            <button class="edit-btn" onclick="event.stopPropagation(); window._editSong(${s.id})">✎</button>
-                            <button class="delete-btn" onclick="event.stopPropagation(); window._deleteSong(${s.id})">✕</button>
-                        </div>
-                    </li>`;
-                });
-                songList.innerHTML = html;
-                body.classList.toggle('owner-mode', isOwnerMode);
-            }
-
-            function renderKoleksi() {
-                const favSongs = getAllSongs().filter(s => isFavorite(s.id));
-                if (favSongs.length === 0) {
-                    koleksiGrid.innerHTML = `<div class="koleksi-empty"><div class="icon">⭐</div><p>Belum ada lagu favorit.</p></div>`;
-                    return;
-                }
-                let html = '';
-                favSongs.forEach(s => {
-                    const imgSrc = s.image || 'https://picsum.photos/250/250?random=' + s.id;
-                    const platform = detectPlatform(s.url);
-                    const platIcon = getPlatformIcon(platform);
-                    
-                    html += `<div class="koleksi-card">
-                        <img class="card-img" src="${imgSrc}" onerror="this.src='https://picsum.photos/250/250?random=${s.id}'">
-                        <div class="card-body">
-                            <h4>${escapeHtml(s.title)} <span style="font-size:10px;color:#888;">${platIcon}</span></h4>
-                            <span class="artist">${escapeHtml(s.artist)}</span>
-                            ${s.genre ? `<span class="genre-tag">${escapeHtml(s.genre)}</span>` : ''}
-                            <span class="playlist-source">📁 ${escapeHtml(s.playlistName || '')}</span>
-                            <div class="card-actions">
-                                <button class="play-btn-small" onclick="event.stopPropagation(); window._playSong('${s.url}')">▶</button>
-                                <button class="favorite-btn-small ${isFavorite(s.id) ? 'favorited' : ''}" onclick="event.stopPropagation(); window._toggleFavorite(${s.id})">${isFavorite(s.id) ? '⭐' : '☆'}</button>
-                                <button class="add-to-playlist-btn" onclick="event.stopPropagation(); window._openAddToPlaylist(${s.id})" title="Tambah ke playlist lain">📁</button>
-                            </div>
-                        </div>
-                    </div>`;
-                });
-                koleksiGrid.innerHTML = html;
-            }
-
-            function selectPlaylist(id) {
-                currentPlaylistId = id;
-                currentSearch = '';
-                searchBox.value = '';
-                renderSongList();
-                updateCounts();
-                if (currentPage !== 'home') switchPage('home');
-            }
-
-            function showAllSongs() {
-                currentPlaylistId = null;
-                currentSearch = '';
-                searchBox.value = '';
-                renderSongList();
-                updateCounts();
-            }
-
-            function playSong(url) {
-                if (!url) { showNotification('⚠️ Tidak ada URL lagu!', 'warning'); return; }
-                
-                const result = getEmbedUrl(url);
-                const platform = result.platform || 'Lainnya';
-                const icon = getPlatformIcon(platform);
-                
-                if (result.embed) {
-                    spotifyIframe.src = result.embed;
-                    platformLabel.innerHTML = `${icon} Memutar di ${platform}`;
-                    spotifyContainer.classList.remove('hidden');
-                    spotifyContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                } else if (result.direct) {
-                    // Buka di tab baru
-                    window.open(result.direct, '_blank');
-                    showNotification(`🔗 Membuka link di ${platform}`, 'success');
-                } else {
-                    showNotification('⚠️ Link tidak didukung untuk diputar langsung, coba buka manual', 'warning');
-                    window.open(url, '_blank');
-                }
-            }
-
-            function deleteSong(id) {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                showConfirm('Hapus Lagu?', 'Yakin mau hapus lagu ini?', function() {
-                    let found = false;
-                    data.playlists.forEach(p => {
-                        const idx = p.songs.findIndex(s => s.id === id);
-                        if (idx !== -1) { p.songs.splice(idx, 1); found = true; }
-                    });
-                    if (found) {
-                        saveData();
-                        renderSongList();
-                        renderPlaylists();
-                        updateCounts();
-                        populateEditSongSelect();
-                        showNotification('✅ Lagu dihapus!', 'success');
-                    }
-                });
-            }
-
-            function editSong(id) {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                let song = null;
-                for (const p of data.playlists) {
-                    const found = p.songs.find(s => s.id === id);
-                    if (found) { song = found; break; }
-                }
-                if (!song) { showNotification('❌ Lagu tidak ditemukan!', 'warning'); return; }
-                editingSongId = id;
-                editSongTitle.value = song.title || '';
-                editSongArtist.value = song.artist || '';
-                editSongGenre.value = song.genre || '';
-                editSongUrl.value = song.url || '';
-                editSongModal.classList.remove('hidden');
-            }
-
-            function saveEditSong() {
-                const title = editSongTitle.value.trim();
-                const artist = editSongArtist.value.trim();
-                const genre = editSongGenre.value.trim();
-                const url = editSongUrl.value.trim();
-                if (!title || !artist) { showNotification('⚠️ Judul dan Artis harus diisi!', 'warning'); return; }
-                let found = false;
-                for (const p of data.playlists) {
-                    const s = p.songs.find(song => song.id === editingSongId);
-                    if (s) { s.title = title; s.artist = artist; s.genre = genre; s.url = url; found = true; break; }
-                }
-                if (found) {
-                    saveData();
-                    renderSongList();
-                    renderPlaylists();
-                    updateCounts();
-                    populateEditSongSelect();
-                    showNotification('✅ Lagu diupdate!', 'success');
-                    closeEditSongModal();
-                }
-            }
-
-            function closeEditSongModal() {
-                editSongModal.classList.add('hidden');
-                editingSongId = null;
-            }
-
-            function deletePlaylist(id) {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                showConfirm('Hapus Playlist?', 'Semua lagu di dalamnya akan hilang!', function() {
-                    const idx = data.playlists.findIndex(p => p.id === id);
-                    if (idx === -1) return;
-                    data.playlists.splice(idx, 1);
-                    if (currentPlaylistId === id) currentPlaylistId = null;
-                    saveData();
-                    renderPlaylists();
-                    renderSongList();
-                    updateCounts();
-                    populatePlaylistSelect();
-                    populateEditSongSelect();
-                    showNotification('✅ Playlist dihapus!', 'success');
-                });
-            }
-
-            function editPlaylist(id) {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                const p = getPlaylist(id);
-                if (!p) { showNotification('❌ Playlist tidak ditemukan!', 'warning'); return; }
-                editingPlaylistId = id;
-                editPlaylistName.value = p.name || '';
-                editPlaylistPreview.src = p.image || '';
-                editPlaylistPreview.classList.toggle('show', !!p.image);
-                editPlaylistFile.value = '';
-                editPlaylistModal.classList.remove('hidden');
-            }
-
-            function saveEditPlaylist() {
-                const name = editPlaylistName.value.trim();
-                if (!name) { showNotification('⚠️ Nama playlist harus diisi!', 'warning'); return; }
-                const p = getPlaylist(editingPlaylistId);
-                if (!p) { showNotification('❌ Playlist tidak ditemukan!', 'warning'); return; }
-                p.name = name;
-                saveData();
-                renderPlaylists();
-                renderSongList();
-                updateCounts();
-                populatePlaylistSelect();
-                populateEditSongSelect();
-                showNotification('✅ Playlist diupdate!', 'success');
-                closeEditPlaylistModal();
-            }
-
-            function closeEditPlaylistModal() {
-                editPlaylistModal.classList.add('hidden');
-                editingPlaylistId = null;
-                editPlaylistPreview.classList.remove('show');
-            }
-
-            function showCreatePlaylist() {
-                if (!isOwnerMode) {
-                    showNotification('⚠️ Hanya Owner yang bisa menambahkan playlist!', 'warning');
-                    return;
-                }
-                modalTitle.textContent = 'Buat Playlist Baru';
-                modalInputName.value = '';
-                modalFileInput.value = '';
-                modalPreviewImg.classList.remove('show');
-                tempImageData = null;
-                modalOverlay.classList.remove('hidden');
-            }
-
-            function saveNewPlaylist() {
-                const name = modalInputName.value.trim();
-                if (!name) { showNotification('⚠️ Nama playlist harus diisi!', 'warning'); return; }
-                data.playlists.push({
-                    id: generateId(),
-                    name: name,
-                    image: tempImageData || 'https://picsum.photos/250/250?random=' + generateId(),
-                    songs: []
-                });
-                saveData();
-                renderPlaylists();
-                updateCounts();
-                populatePlaylistSelect();
-                populateEditSongSelect();
-                showNotification('✅ Playlist dibuat!', 'success');
-                closeModal();
-            }
-
-            function closeModal() {
-                modalOverlay.classList.add('hidden');
-                tempImageData = null;
-                modalPreviewImg.classList.remove('show');
-            }
-
-            function toggleOwnerMode() {
-                if (isOwnerMode) {
-                    isOwnerMode = false;
-                    ownerPanel.classList.add('hidden');
-                    body.classList.remove('owner-mode');
-                    renderPlaylists();
-                    renderSongList();
-                    showNotification('🔒 Mode Owner dinonaktifkan', 'success');
-                    updateNotifBadge();
-                    return;
-                }
-                passwordModal.classList.remove('hidden');
-                passwordInput.value = '';
-                passwordInput.focus();
-            }
-
-            function confirmPassword() {
-                if (passwordInput.value === OWNER_PASSWORD) {
-                    isOwnerMode = true;
-                    ownerPanel.classList.remove('hidden');
-                    body.classList.add('owner-mode');
-                    renderPlaylists();
-                    renderSongList();
-                    populatePlaylistSelect();
-                    populateEditSongSelect();
-                    renderRequests();
-                    renderDevManage();
-                    passwordModal.classList.add('hidden');
-                    showNotification('🔓 Mode Owner diaktifkan!', 'success');
-                    updateNotifBadge();
-                    switchPage('owner');
-                } else {
-                    showNotification('❌ Password salah!', 'warning');
-                    passwordInput.value = '';
-                    passwordInput.focus();
-                }
-            }
-
-            function populatePlaylistSelect() {
-                let html = '<option value="">Pilih Playlist tujuan...</option>';
-                data.playlists.forEach(p => {
-                    html += `<option value="${p.id}">${escapeHtml(p.name)}</option>`;
-                });
-                playlistSelect.innerHTML = html;
-                // Also populate addToPlaylistSelect
-                let html2 = '<option value="">Pilih Playlist...</option>';
-                data.playlists.forEach(p => {
-                    html2 += `<option value="${p.id}">${escapeHtml(p.name)}</option>`;
-                });
-                addToPlaylistSelect.innerHTML = html2;
-            }
-
-            function addSong() {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                const playlistId = parseInt(playlistSelect.value);
-                if (!playlistId) { showNotification('⚠️ Pilih playlist!', 'warning'); return; }
-                const title = inputTitle.value.trim();
-                const artist = inputArtist.value.trim();
-                const genre = inputGenre.value.trim();
-                const url = inputUrl.value.trim();
-                if (!title || !artist) { showNotification('⚠️ Judul dan Artis harus diisi!', 'warning'); return; }
-                const p = getPlaylist(playlistId);
-                if (!p) { showNotification('❌ Playlist tidak ditemukan!', 'warning'); return; }
-                p.songs.push({ id: generateId(), title, artist, genre, url });
-                saveData();
-                renderSongList();
-                renderPlaylists();
-                updateCounts();
-                populateEditSongSelect();
-                inputTitle.value = '';
-                inputArtist.value = '';
-                inputGenre.value = '';
-                inputUrl.value = '';
-                showNotification('✅ Lagu ditambahkan!', 'success');
-            }
-
-            function clearAllSongs() {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                showConfirm('Hapus Semua Lagu?', 'Semua lagu di semua playlist akan hilang!', function() {
-                    data.playlists.forEach(p => p.songs = []);
-                    saveData();
-                    renderSongList();
-                    renderPlaylists();
-                    updateCounts();
-                    populateEditSongSelect();
-                    showNotification('🗑️ Semua lagu dihapus!', 'success');
-                });
-            }
-
-            function resetDefaultData() {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                showConfirm('Reset ke Default?', 'Semua perubahan akan hilang!', function() {
-                    data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-                    data.playlists.push(...EXTRA_PLAYLISTS);
-                    saveData();
-                    currentPlaylistId = null;
-                    currentSearch = '';
-                    searchBox.value = '';
-                    renderPlaylists();
-                    renderSongList();
-                    updateCounts();
-                    populatePlaylistSelect();
-                    populateEditSongSelect();
-                    showNotification('🔄 Data direset!', 'success');
-                });
-            }
-
-            function editExistingSong() {
-                if (!isOwnerMode) { showNotification('⚠️ Hanya Owner!', 'warning'); return; }
-                const songId = parseInt(editSongSelect.value);
-                if (!songId) { showNotification('⚠️ Pilih lagu yang mau diedit!', 'warning'); return; }
-                editSong(songId);
-            }
-
-            function switchPage(page) {
-                currentPage = page;
-                
-                homeSection.classList.add('hidden');
-                requestSection.classList.remove('active');
-                koleksiSection.classList.add('hidden');
-                devSection.classList.add('hidden');
-                ownerPanel.classList.add('hidden');
-                
-                navHome.classList.remove('active');
-                navKoleksi.classList.remove('active');
-                navRequests.classList.remove('active');
-                navDev.classList.remove('active');
-                ownerToggle.classList.remove('active');
-
-                if (page === 'home') {
-                    homeSection.classList.remove('hidden');
-                    navHome.classList.add('active');
-                    renderSongList();
-                } else if (page === 'koleksi') {
-                    koleksiSection.classList.remove('hidden');
-                    navKoleksi.classList.add('active');
-                    renderKoleksi();
-                } else if (page === 'requests') {
-                    requestSection.classList.add('active');
-                    navRequests.classList.add('active');
-                    renderUserRequests();
-                } else if (page === 'dev') {
-                    devSection.classList.remove('hidden');
-                    navDev.classList.add('active');
-                    renderDevSection();
-                } else if (page === 'owner') {
-                    ownerPanel.classList.remove('hidden');
-                    ownerToggle.classList.add('active');
-                    if (!isOwnerMode) toggleOwnerMode();
-                }
-            }
-
-            function openRequestModal() {
-                requestModal.classList.remove('hidden');
-                reqJudul.value = '';
-                reqArtis.value = '';
-                reqJudul.focus();
-            }
-
-            function closeRequestModal() {
-                requestModal.classList.add('hidden');
-            }
-
-            /* ================= ADD TO PLAYLIST (USER) ================= */
-            function openAddToPlaylist(songId) {
-                if (!currentAccount) {
-                    showNotification('⚠️ Login dulu untuk menambahkan ke playlist!', 'warning');
-                    openAccountModal();
-                    return;
-                }
-                const song = getAllSongs().find(s => s.id === songId);
-                if (!song) { showNotification('❌ Lagu tidak ditemukan!', 'warning'); return; }
-                currentSongForAdd = song;
-                // Isi dropdown playlist (kecuali playlist asal)
-                let html = '<option value="">Pilih Playlist...</option>';
-                data.playlists.forEach(p => {
-                    if (p.id !== song.playlistId) {
-                        html += `<option value="${p.id}">${escapeHtml(p.name)}</option>`;
-                    }
-                });
-                addToPlaylistSelect.innerHTML = html;
-                addToPlaylistModal.classList.remove('hidden');
-            }
-
-            function confirmAddToPlaylist() {
-                const playlistId = parseInt(addToPlaylistSelect.value);
-                if (!playlistId) { showNotification('⚠️ Pilih playlist tujuan!', 'warning'); return; }
-                if (!currentSongForAdd) { showNotification('❌ Lagu tidak ditemukan!', 'warning'); return; }
-                const p = getPlaylist(playlistId);
-                if (!p) { showNotification('❌ Playlist tidak ditemukan!', 'warning'); return; }
-                // Cek duplikat
-                if (p.songs.some(s => s.title === currentSongForAdd.title && s.artist === currentSongForAdd.artist)) {
-                    showNotification('⚠️ Lagu sudah ada di playlist ini!', 'warning');
-                    return;
-                }
-                const newSong = {
-                    id: generateId(),
-                    title: currentSongForAdd.title,
-                    artist: currentSongForAdd.artist,
-                    genre: currentSongForAdd.genre || '',
-                    url: currentSongForAdd.url || ''
-                };
-                p.songs.push(newSong);
-                saveData();
-                renderSongList();
-                renderPlaylists();
-                updateCounts();
-                populateEditSongSelect();
-                showNotification(`✅ "${currentSongForAdd.title}" ditambahkan ke ${p.name}!`, 'success');
-                closeAddToPlaylistModal();
-            }
-
-            function closeAddToPlaylistModal() {
-                addToPlaylistModal.classList.add('hidden');
-                currentSongForAdd = null;
-            }
-
-            window._openAddToPlaylist = openAddToPlaylist;
-
-            window._selectPlaylist = selectPlaylist;
-            window._showAllSongs = showAllSongs;
-            window._playSong = playSong;
-            window._toggleFavorite = toggleFavorite;
-            window._deleteSong = deleteSong;
-            window._editSong = editSong;
-            window._deletePlaylist = deletePlaylist;
-            window._editPlaylist = editPlaylist;
-            window._showCreatePlaylist = showCreatePlaylist;
-
-            // EVENT LISTENERS
-            viewAll.addEventListener('click', function(e) { e.preventDefault(); showAllSongs(); });
-            backLink.addEventListener('click', function() { showAllSongs(); });
-            searchBox.addEventListener('input', function() { currentSearch = this.value; renderSongList(); });
-
-            navHome.addEventListener('click', function() { switchPage('home'); });
-            navKoleksi.addEventListener('click', function() { switchPage('koleksi'); });
-            navRequests.addEventListener('click', function() { switchPage('requests'); });
-            navDev.addEventListener('click', function() { switchPage('dev'); });
-
-            accountBtn.addEventListener('click', openAccountModal);
-            authTabLogin.addEventListener('click', function() { switchAuthTab('login'); });
-            authTabRegister.addEventListener('click', function() { switchAuthTab('register'); });
-            loginConfirmBtn.addEventListener('click', doLogin);
-            registerConfirmBtn.addEventListener('click', doRegister);
-            authCancelBtn.addEventListener('click', closeAccountModal);
-            authCancelBtn2.addEventListener('click', closeAccountModal);
-            logoutBtn.addEventListener('click', doLogout);
-            loginPassword.addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
-            registerPasswordConfirm.addEventListener('keydown', function(e) { if (e.key === 'Enter') doRegister(); });
-
-            devUpdateAddBtn.addEventListener('click', addDevUpdate);
-            devSocialAddBtn.addEventListener('click', addDevSocial);
-            ownerToggle.addEventListener('click', function() { 
-                if (isOwnerMode) switchPage('owner');
-                else toggleOwnerMode();
-            });
-
-            toggleOwnerBtn.addEventListener('click', toggleOwnerMode);
-
-            passwordConfirmBtn.addEventListener('click', confirmPassword);
-            passwordCancelBtn.addEventListener('click', function() { passwordModal.classList.add('hidden'); });
-            passwordInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') confirmPassword(); });
-
-            requestBtn.addEventListener('click', openRequestModal);
-            requestCancelBtn.addEventListener('click', closeRequestModal);
-            requestConfirmBtn.addEventListener('click', function() {
-                addRequest(reqJudul.value, reqArtis.value);
-            });
-
-            addBtn.addEventListener('click', addSong);
-            clearBtn.addEventListener('click', clearAllSongs);
-            resetDefaultBtn.addEventListener('click', resetDefaultData);
-            editExistingSongBtn.addEventListener('click', editExistingSong);
-
-            modalCancelBtn.addEventListener('click', closeModal);
-            modalConfirmBtn.addEventListener('click', saveNewPlaylist);
-            modalFileInput.addEventListener('change', function(e) {
-                const file = e.target.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = function(ev) {
-                        tempImageData = ev.target.result;
-                        modalPreviewImg.src = tempImageData;
-                        modalPreviewImg.classList.add('show');
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
-
-            editSongCancelBtn.addEventListener('click', closeEditSongModal);
-            editSongConfirmBtn.addEventListener('click', saveEditSong);
-
-            editPlaylistCancelBtn.addEventListener('click', closeEditPlaylistModal);
-            editPlaylistConfirmBtn.addEventListener('click', saveEditPlaylist);
-            editPlaylistFile.addEventListener('change', function(e) {
-                const file = e.target.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = function(ev) {
-                        const imgData = ev.target.result;
-                        editPlaylistPreview.src = imgData;
-                        editPlaylistPreview.classList.add('show');
-                        const p = getPlaylist(editingPlaylistId);
-                        if (p) {
-                            p.image = imgData;
-                            saveData();
-                            renderPlaylists();
-                            showNotification('✅ Gambar cover diupdate!', 'success');
-                        }
-                    };
-                    reader.readAsDataURL(file);
-                }
-            });
-
-            addToPlaylistConfirmBtn.addEventListener('click', confirmAddToPlaylist);
-            addToPlaylistCancelBtn.addEventListener('click', closeAddToPlaylistModal);
-
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape') {
-                    passwordModal.classList.add('hidden');
-                    requestModal.classList.add('hidden');
-                    editSongModal.classList.add('hidden');
-                    editPlaylistModal.classList.add('hidden');
-                    modalOverlay.classList.add('hidden');
-                    confirmModal.classList.add('hidden');
-                    statusModal.classList.add('hidden');
-                    accountModal.classList.add('hidden');
-                    addToPlaylistModal.classList.add('hidden');
-                }
-            });
-
-            // INIT
-            loadData();
-            loadFavorites();
-            loadRequests();
-            loadAccounts();
-            loadSession();
-            loadDevInfo();
-            currentPlaylistId = null;
-            currentSearch = '';
-            renderPlaylists();
-            renderSongList();
-            renderRequests();
-            renderUserRequests();
-            renderDevSection();
-            updateCounts();
-            populatePlaylistSelect();
-            populateEditSongSelect();
-            updateNotifBadge();
-            updateAccountUI();
-
-            if (!currentAccount) {
-                openAccountModal();
-            }
-
-            console.log('🎵 Play Musik App loaded! (Multi-Platform Support)');
-            console.log('📀 Total ' + getAllSongs().length + ' lagu di ' + data.playlists.length + ' playlist');
-            console.log('🔑 Owner Password: LummXD112');
-            console.log('🆔 User ID: ' + userId);
-            console.log('✅ Supported platforms: Spotify, YouTube, SoundCloud, Apple Music, Deezer, Tidal, Bandcamp');
-
-        })();
-    </script>
+    <nav class="mobile-nav" id="mobileNav"></nav>
+  </footer>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="hidden" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+/* ============ ISI DUA BARIS INI ============ */
+const SUPABASE_URL = 'https://yhujmrqxpzdiqlosqveh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_9k_WzYiTLxTtdezccS9O7Q_lFPF3n3z';   // JANGAN pakai secret / service_role key
+/* Username diubah jadi email palsu: username@domain ini */
+const EMAIL_DOMAIN = 'playmusik.app';
+/* =========================================== */
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const date = d => new Date(d).toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'});
+
+if (SUPABASE_URL.includes('PROJECT-' + 'KAMU') || SUPABASE_KEY.startsWith('ISI' + '_') || !window.supabase) {
+  $('view').innerHTML = `<div class="empty">${window.supabase
+    ? 'Belum tersambung. Buka <b>index.html</b>, lalu isi <b>SUPABASE_URL</b> dan <b>SUPABASE_KEY</b>.'
+    : 'Library Supabase gagal dimuat. Cek koneksi internet.'}</div>`;
+  return;
+}
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const S = { user:null, profile:null, songs:[], playlists:[], liked:new Set(), requests:[], updates:[], socials:[],
+  view:'home', filter:'all', playlist:null, search:'', queue:[], current:null };
+const isOwner = () => S.profile?.role === 'owner';
+const canEdit = p => !!S.user && (p.is_public ? isOwner() : p.user_id === S.user.id);
+const song = id => S.songs.find(s => s.id === id);
+const playlist = id => S.playlists.find(p => p.id === id);
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3500);
+}
+async function q(query) {
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+async function run(fn) {
+  try { await fn(); } catch (e) { console.error(e); toast('Gagal: ' + (e.message || e)); }
+}
+// Supabase membatasi jumlah baris per permintaan, jadi diambil bertahap
+async function all(table, columns, order) {
+  const rows = [];
+  for (;;) {
+    let query = db.from(table).select(columns);
+    for (const col of order) query = query.order(col);
+    const page = await q(query.range(rows.length, rows.length + 999));
+    rows.push(...page);
+    if (page.length < 1000) return rows;
+  }
+}
+
+async function load() {
+  const [songs, playlists, links, updates, socials] = await Promise.all([
+    all('songs', '*', ['id']),
+    all('playlists', '*', ['id']),
+    all('playlist_songs', '*', ['added_at', 'playlist_id', 'song_id']),
+    all('dev_updates', '*', ['id']),
+    all('dev_socials', '*', ['id'])
+  ]);
+  let profile = null, liked = [], requests = [];
+  if (S.user) {
+    [profile, liked, requests] = await Promise.all([
+      q(db.from('profiles').select('*').eq('id', S.user.id).maybeSingle()),
+      all('liked_songs', 'song_id', ['song_id']),
+      q(db.from('song_requests').select('*, profiles(username)').order('id', {ascending:false}).limit(200))
+    ]);
+  }
+  playlists.forEach(p => p.songIds = links.filter(l => l.playlist_id === p.id).map(l => l.song_id));
+  Object.assign(S, { songs, playlists, updates, socials, profile, requests, liked:new Set(liked.map(l => l.song_id)) });
+  if (S.view === 'playlist' && !playlist(S.playlist)) S.view = 'home';
+  if (S.view === 'owner' && !isOwner()) S.view = 'home';
+  render();
+}
+
+/* ---------- TAMPILAN ---------- */
+const ICONS = {
+  home:'<path d="M12 3 3 11h2v9h5v-6h4v6h5v-9h2z"/>',
+  search:'<path d="M10 3a7 7 0 1 0 4.2 12.6l5 5 1.4-1.4-5-5A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/>',
+  library:'<path d="M4 4h2v16H4zm5 0h2v16H9zm4 .5 2-.5 5 15.500-2 .5z"/>',
+  liked:'<path d="M12 21C5 15 2 12 2 8.500A4.500 4.500 0 0 1 12 6a4.500 4.500 0 0 1 10 2.500C22 12 19 15 12 21z"/>',
+  requests:'<path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/>',
+  dev:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/>',
+  owner:'<path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.500-9 6v2h18v-2c0-3.500-4-6-9-6z"/>',
+  play:'<path d="M7 4v16l13-8z"/>', stop:'<path d="M6 6h12v12H6z"/>',
+  prev:'<path d="M5 5h2v14H5zm14 0v14L8 12z"/>', next:'<path d="M17 5h2v14h-2zM5 5l11 7-11 7z"/>'
+};
+const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const hue = text => [...String(text)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7);
+const gradient = text => `linear-gradient(135deg,hsl(${hue(text)} 60% 48%),hsl(${(hue(text) + 50) % 360} 55% 22%))`;
+const art = (url, name) => safeUrl(url)
+  ? `<img class="cover" src="${esc(url)}" alt="" loading="lazy">`
+  : `<div class="cover" style="background:${gradient(name)}">${esc(String(name).slice(0, 1).toUpperCase())}</div>`;
+// Gambar lagu: thumbnail YouTube, kalau tidak ada pakai cover playlist-nya
+function songArt(s) {
+  const yt = platform(s.url) === 'YouTube' && s.url.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);
+  const from = S.playlists.find(p => p.is_public && p.songIds.includes(s.id));
+  return art(yt ? `https://i.ytimg.com/vi/${yt[1]}/mqdefault.jpg` : from?.cover_url, s.title);
+}
+const cover = p => art(p.cover_url, p.name);
+
+function platform(url) {
+  let h = ''; try { h = new URL(url).hostname; } catch { return ''; }
+  const is = d => h === d || h.endsWith('.' + d);
+  if (is('spotify.com')) return 'Spotify';
+  if (is('youtube.com') || is('youtu.be')) return 'YouTube';
+  if (is('soundcloud.com')) return 'SoundCloud';
+  if (is('music.apple.com')) return 'Apple Music';
+  if (is('deezer.com')) return 'Deezer';
+  if (is('tidal.com')) return 'Tidal';
+  if (is('bandcamp.com')) return 'Bandcamp';
+  return 'Lainnya';
+}
+function embed(url) {
+  const p = platform(url); let m;
+  if (p === 'Spotify' && (m = url.match(/track\/([A-Za-z0-9]+)/))) return { src:`https://open.spotify.com/embed/track/${m[1]}`, h:152 };
+  if (p === 'YouTube' && (m = url.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/))) return { src:`https://www.youtube.com/embed/${m[1]}?autoplay=1`, h:220 };
+  if (p === 'SoundCloud') return { src:`https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&auto_play=true`, h:166 };
+  if (p === 'Apple Music') return { src:url.replace('//music.apple.com', '//embed.music.apple.com'), h:175 };
+  if (p === 'Deezer' && (m = url.match(/track\/(\d+)/))) return { src:`https://widget.deezer.com/widget/dark/track/${m[1]}`, h:152 };
+  return null;
+}
+
+function rows(list, pl) {
+  const query = S.search.trim().toLowerCase();
+  if (query) list = list.filter(s => [s.title, s.artist, s.genre].join(' ').toLowerCase().includes(query));
+  S.visible = list.map(s => s.id);
+  if (!list.length) return '<div class="empty">Belum ada lagu di sini.</div>';
+  return list.map((s, i) => `
+    <div class="row ${S.current === s.id ? 'playing' : ''}" data-act="play" data-id="${s.id}" tabindex="0">
+      <div class="num">${i + 1}</div>
+      ${songArt(s)}
+      <div style="min-width:0"><div class="t">${esc(s.title)}</div>
+        <div class="s">${esc([s.artist, s.genre, platform(s.url) || 'belum ada link'].filter(Boolean).join(' • '))}</div></div>
+      <div class="icons">
+        <button class="icon ${S.liked.has(s.id) ? 'on' : ''}" data-act="like" data-id="${s.id}" title="Suka">${S.liked.has(s.id) ? '♥' : '♡'}</button>
+        <button class="icon" data-act="add-to" data-id="${s.id}" title="Tambah ke playlist">＋</button>
+        ${pl && canEdit(pl) ? `<button class="icon" data-act="remove-from" data-id="${s.id}" title="Keluarkan dari playlist">－</button>` : ''}
+        ${isOwner() && !pl ? `<button class="icon" data-act="edit-song" data-id="${s.id}" title="Edit">✎</button>
+        <button class="icon" data-act="delete-song" data-id="${s.id}" title="Hapus lagu">✕</button>` : ''}
+      </div>
+    </div>`).join('');
+}
+const cards = list => list.map(p => `
+  <div class="card" data-act="open" data-id="${p.id}" tabindex="0">${cover(p)}
+    <button class="fab" data-act="play-list" data-id="${p.id}" title="Putar">${icon('play')}</button>
+    <div class="t">${esc(p.name)}</div><div class="s">${p.songIds.length} lagu</div></div>`).join('');
+const newCard = (act, sub) => `<button class="card" data-act="${act}"><div class="cover" style="background:#2a2a2a">＋</div><div class="t">Buat Baru</div><div class="s">${sub}</div></button>`;
+const hero = (image, kind, title, sub) => `<div class="hero" style="--tint:hsl(${hue(title)} 40% 32%)">${image}<div><div class="s">${kind}</div><h1>${esc(title)}</h1><div class="s">${esc(sub)}</div></div></div>`;
+const playAll = `<button class="big-play" data-act="play-all" title="Putar">${icon('play')}</button>`;
+const needLogin = what => `<div class="empty">Masuk dulu untuk ${what}.<br><br><button class="pill green" data-act="account">Masuk / Daftar</button></div>`;
+
+const views = {
+  home() {
+    if (S.search.trim()) return '<h2>Hasil pencarian</h2>' + rows(S.songs);
+    const pub = S.playlists.filter(p => p.is_public), mine = S.playlists.filter(p => !p.is_public);
+    const t = new Date().getHours();
+    const hi = t < 11 ? 'Selamat pagi' : t < 15 ? 'Selamat siang' : t < 18 ? 'Selamat sore' : 'Selamat malam';
+    const chips = [['all','Semua'], ['playlist','Playlist'], ['song','Lagu']].map(([id, label]) =>
+      `<button class="chip ${S.filter === id ? 'on' : ''}" data-act="filter" data-id="${id}">${label}</button>`).join('');
+    const tiles = `<button class="tile" data-act="go" data-id="liked"><div class="cover liked-cover">♥</div><span>Lagu Disukai</span></button>` +
+      [...mine, ...pub].slice(0, 7).map(p => `<button class="tile" data-act="open" data-id="${p.id}">${cover(p)}<span>${esc(p.name)}</span></button>`).join('');
+    const shelves = `<h2>Playlist Pilihan</h2><div class="shelf">${cards(pub)}${isOwner() ? newCard('new-public', 'Publik') : ''}</div>
+      ${S.user ? `<h2>Playlist Saya</h2><div class="shelf">${cards(mine)}${newCard('new-playlist', 'Pribadi')}</div>` : ''}`;
+    const list = `<h2>Semua Lagu</h2>${rows(S.songs)}`;
+    const head = `<div style="padding-top:16px" class="chips">${chips}</div>`;
+    if (S.filter === 'song') return head + list;
+    S.visible = [];
+    if (S.filter === 'playlist') return head + shelves;
+    return head + `<h2 style="margin-top:0">${hi}</h2><div class="quick">${tiles}</div>` + shelves + list;
+  },
+  search() {
+    if (S.search.trim()) return '<h2>Hasil pencarian</h2>' + rows(S.songs);
+    const genres = [...new Set(S.songs.map(s => s.genre).filter(Boolean))];
+    return `<h2>Jelajahi semua</h2><div class="genres">${genres.map(g =>
+      `<button class="genre" style="background:${gradient(g)}" data-act="genre" data-id="${esc(g)}">${esc(g)}</button>`).join('')}</div>`;
+  },
+  library() {
+    return `<h2>Koleksi Kamu</h2><div class="actions"><button class="pill ghost" data-act="new-playlist">＋ Playlist</button>
+      <button class="pill ghost" data-act="go" data-id="requests">Request Lagu</button>
+      <button class="pill ghost" data-act="go" data-id="dev">Info Developer</button></div>${libraryItems()}`;
+  },
+  playlist() {
+    const p = playlist(S.playlist), list = p.songIds.map(song).filter(Boolean);
+    return hero(cover(p), p.is_public ? 'Playlist publik' : 'Playlist pribadi', p.name, list.length + ' lagu') +
+      `<div class="actions">${playAll}${canEdit(p) ? `<button class="pill ghost" data-act="edit-playlist">Edit</button>
+        <button class="pill ghost" data-act="delete-playlist">Hapus</button>` : ''}</div>` + rows(list, p);
+  },
+  liked() {
+    if (!S.user) return needLogin('melihat lagu favorit');
+    const list = S.songs.filter(s => S.liked.has(s.id));
+    return hero('<div class="cover liked-cover">♥</div>', 'Playlist', 'Lagu Disukai', list.length + ' lagu') +
+      `<div class="actions">${playAll}</div>` + rows(list);
+  },
+  requests() {
+    if (!S.user) return needLogin('request lagu');
+    const mine = S.requests.filter(r => r.user_id === S.user.id);
+    const label = { pending:'Menunggu', accepted:'Diterima', rejected:'Ditolak' };
+    return `<h2>Request Saya</h2><div class="actions"><button class="pill green" data-act="request">＋ Request Lagu</button></div>` +
+      (mine.map(r => `<div class="line"><div><div>${esc(r.title)}</div><div class="s">${esc(r.artist)} • ${date(r.created_at)}</div></div>
+        <span class="status ${r.status}">${label[r.status]}</span></div>`).join('') || '<div class="empty">Belum ada request.</div>');
+  },
+  dev() {
+    return `<h2>Info Developer</h2><div class="panel"><h3>Update Terbaru</h3>${[...S.updates].reverse().map(u =>
+        `<div class="line"><div><div class="s">${date(u.created_at)}</div>${esc(u.body)}</div>${isOwner() ? `<button class="icon" data-act="delete-update" data-id="${u.id}">✕</button>` : ''}</div>`).join('') || '<div class="s">Belum ada update</div>'}</div>
+      <div class="panel"><h3>Sosial Media</h3>${S.socials.map(x =>
+        `<div class="line"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(x.icon)} ${esc(x.label)} →</a>${isOwner() ? `<button class="icon" data-act="delete-social" data-id="${x.id}">✕</button>` : ''}</div>`).join('') || '<div class="s">Belum ada link</div>'}</div>
+      <div class="empty">❤ DEV By <b>LummXD</b> ❤</div>`;
+  },
+  owner() {
+    return `<h2>Owner Panel</h2>
+      <form class="panel" data-form="song"><h3>Tambah Lagu</h3>
+        <select class="field" name="playlist" required><option value="">Pilih playlist tujuan…</option>
+          ${S.playlists.filter(p => p.is_public).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+        <input class="field" name="title" placeholder="Judul lagu" required maxlength="200">
+        <input class="field" name="artist" placeholder="Artis" required maxlength="200">
+        <input class="field" name="genre" placeholder="Genre">
+        <input class="field" name="url" type="url" placeholder="Link Spotify / YouTube / SoundCloud…">
+        <button class="pill green">Tambah Lagu</button>
+        <p class="s">Edit atau hapus lagu: pakai tombol ✎ / ✕ di daftar Semua Lagu (Beranda).</p></form>
+      <div class="panel"><h3>Request Member (${S.requests.length})</h3>${S.requests.map(r => `
+        <div class="line"><div><div>${esc(r.title)} <span class="status ${r.status}">${r.status}</span></div>
+          <div class="s">${esc(r.artist)} • ${esc(r.profiles?.username)} • ${date(r.created_at)}</div></div>
+          <div class="icons">${r.status === 'pending' ? `<button class="icon" data-act="accept" data-id="${r.id}" title="Terima">✓</button>
+            <button class="icon" data-act="reject" data-id="${r.id}" title="Tolak">⊘</button>` : ''}
+            <button class="icon" data-act="delete-request" data-id="${r.id}" title="Hapus">✕</button></div></div>`).join('') || '<div class="s">Belum ada request</div>'}</div>
+      <form class="panel" data-form="update"><h3>Tambah Update</h3><input class="field" name="body" placeholder="Tulis update terbaru…" required><button class="pill">Tambah</button></form>
+      <form class="panel" data-form="social"><h3>Tambah Link Sosial Media</h3><input class="field" name="label" placeholder="Nama (mis: TikTok)" required>
+        <input class="field" name="icon" placeholder="Emoji ikon"><input class="field" name="url" type="url" placeholder="https://…" required><button class="pill">Tambah</button></form>
+      <div class="panel"><h3>Zona Berbahaya</h3><div class="actions">
+        <button class="pill red" data-act="clear">Hapus Semua Lagu</button><button class="pill ghost" data-act="reset">Reset ke Default</button></div></div>`;
+  }
+};
+
+const libraryItems = () => `<button class="lib-item" data-act="go" data-id="liked"><div class="cover liked-cover">♥</div>
+    <div><div class="t">Lagu Disukai</div><div class="s">${S.liked.size} lagu</div></div></button>` +
+  S.playlists.map(p => `<button class="lib-item" data-act="open" data-id="${p.id}">${cover(p)}<div><div class="t">${esc(p.name)}</div>
+    <div class="s">${p.is_public ? 'Publik' : 'Pribadi'} • ${p.songIds.length} lagu</div></div></button>`).join('');
+
+function render() {
+  const pending = S.requests.filter(r => r.status === 'pending').length;
+  const nav = list => list.map(([v, label]) => `<button class="${S.view === v ? 'active' : ''}" data-act="go" data-id="${v}">
+    ${icon(v)}<span>${label}${v === 'owner' && pending ? ` <span class="badge">${pending}</span>` : ''}</span></button>`).join('');
+  const owner = isOwner() ? [['owner','Owner']] : [];
+  $('sideNav').innerHTML = nav([['home','Beranda'], ['search','Cari'], ['requests','Request'], ['dev','Dev'], ...owner]);
+  $('mobileNav').innerHTML = nav([['home','Beranda'], ['search','Cari'], ['library','Koleksi'], ...(owner.length ? owner : [['requests','Request']])]);
+  $('library').innerHTML = libraryItems();
+  $('accountBtn').textContent = S.user ? (S.profile?.username || 'Akun') : 'Masuk';
+  document.querySelector('.app').dataset.view = S.view;
+  $('mainBtn').innerHTML = icon($('embed').firstChild ? 'stop' : 'play');
+  $('view').innerHTML = views[S.view]();
+  // Di HP, tombol akun di Beranda ikut di dalam halaman karena bar atas disembunyikan
+  if (S.view === 'home' && matchMedia('(max-width:760px)').matches)
+    $('view').querySelector('.chips')?.insertAdjacentHTML('afterbegin', `<button class="chip" data-act="account">${esc(S.user ? (S.profile?.username || 'Akun') : 'Masuk')}</button>`);
+}
+function go(view, id = null) {
+  S.view = view; S.playlist = id; S.search = ''; $('search').value = '';
+  render(); $('main').scrollTop = 0;
+}
+
+/* ---------- PEMUTAR ---------- */
+function play(id, queue) {
+  const s = song(id); if (!s) return;
+  if (!safeUrl(s.url)) return toast('Lagu ini belum punya link.');
+  if (queue) S.queue = [...queue];
+  S.current = id;
+  const e = embed(s.url);
+  $('embed').innerHTML = e ? `<iframe src="${esc(e.src)}" height="${e.h}" title="Pemutar" allow="autoplay; encrypted-media; clipboard-write" allowfullscreen></iframe>` : '';
+  $('embed').classList.toggle('hidden', !e);
+  if (!e) window.open(s.url, '_blank', 'noopener');
+  $('now').innerHTML = `${songArt(s)}<div><div class="t">${esc(s.title)}</div><div class="s">${esc(s.artist)}</div></div>`;
+  $('platform').textContent = (e ? 'Diputar di ' : 'Dibuka di ') + platform(s.url);
+  $('mainBtn').innerHTML = icon(e ? 'stop' : 'play');
+  if (S.view !== 'owner') render();
+}
+function step(n) {
+  const list = S.queue.filter(id => safeUrl(song(id)?.url));
+  if (!list.length) return;
+  const i = list.indexOf(S.current);
+  play(list[(i + n + list.length) % list.length]);
+}
+
+/* ---------- DIALOG ---------- */
+const dlg = $('dlg');
+function form(title, body, submit, onSubmit) {
+  dlg.innerHTML = `<form><h3>${esc(title)}</h3>${body}<div class="btns">
+    <button type="button" class="pill ghost" data-close>Batal</button><button class="pill green">${esc(submit)}</button></div></form>`;
+  const f = dlg.querySelector('form');
+  dlg.querySelector('[data-close]').onclick = () => dlg.close();
+  f.onsubmit = e => {
+    e.preventDefault();
+    const btn = f.querySelector('.green'); btn.disabled = true;
+    run(async () => { if (await onSubmit(new FormData(f)) !== false) dlg.close(); }).finally(() => btn.disabled = false);
+  };
+  if (!dlg.open) dlg.showModal();
+}
+const confirmDo = (title, text, action) => form(title, `<p>${esc(text)}</p>`, 'Ya', async () => { await action(); await load(); });
+const field = (name, label, value = '', extra = '') => `<input class="field" name="${name}" placeholder="${label}" aria-label="${label}" value="${esc(value)}" ${extra}>`;
+
+function authDialog(register = false) {
+  form(register ? 'Daftar Akun' : 'Masuk',
+    field('username', 'Username', '', 'required pattern="[A-Za-z0-9_.]{3,20}" title="3-20 huruf, angka, titik, atau _" autocomplete="username"') +
+    field('password', 'Password (min. 6)', '', 'type="password" required minlength="6"') +
+    (register ? field('again', 'Ulangi password', '', 'type="password" required') : '') +
+    `<button type="button" class="s" id="swap">${register ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar'}</button>`,
+    register ? 'Daftar' : 'Masuk', async d => {
+      const username = d.get('username').trim().toLowerCase(), password = d.get('password');
+      const email = `${username}@${EMAIL_DOMAIN}`;
+      if (register && password !== d.get('again')) { toast('Password tidak sama.'); return false; }
+      const { data, error } = register
+        ? await db.auth.signUp({ email, password, options:{ data:{ username } } })
+        : await db.auth.signInWithPassword({ email, password });
+      if (error) {
+        if (/invalid login/i.test(error.message)) throw new Error('Username atau password salah');
+        if (/already registered|database error saving/i.test(error.message)) throw new Error('Username sudah dipakai');
+        throw error;
+      }
+      if (!data.session) throw new Error('Matikan "Confirm email" di Supabase (Authentication > Sign In / Providers > Email)');
+      toast('Berhasil masuk, ' + username);
+    });
+  $('swap').onclick = () => authDialog(!register);
+}
+function mustLogin() { if (S.user) return false; toast('Masuk dulu ya.'); authDialog(); return true; }
+
+async function upload(file) {
+  if (!file || !file.size) return null;
+  if (file.size > 2 * 1024 * 1024) throw new Error('Gambar maksimal 2 MB');
+  const ext = (file.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+  const path = `${S.user.id}/${Date.now()}.${ext}`;
+  await q(db.storage.from('covers').upload(path, file, { contentType:file.type }));
+  return db.storage.from('covers').getPublicUrl(path).data.publicUrl;
+}
+function playlistDialog(p, isPublic = false) {
+  if (mustLogin()) return;
+  form(p ? 'Edit Playlist' : isPublic ? 'Playlist Publik Baru' : 'Playlist Baru',
+    field('name', 'Nama playlist', p?.name, 'required maxlength="100"') +
+    '<p class="s">Gambar cover (opsional, maks. 2 MB)</p><input class="field" type="file" name="file" accept="image/jpeg,image/png,image/webp,image/gif">',
+    'Simpan', async d => {
+      const row = { name:d.get('name').trim() };
+      if (!row.name) return false;
+      const url = await upload(d.get('file'));
+      if (url) row.cover_url = url;
+      await q(p ? db.from('playlists').update(row).eq('id', p.id) : db.from('playlists').insert({ ...row, is_public:isPublic }));
+      await load(); toast('Playlist disimpan');
+    });
+}
+const songRow = d => ({ title:d.get('title').trim(), artist:d.get('artist').trim(), genre:d.get('genre').trim(), url:d.get('url').trim() });
+
+/* ---------- AKSI ---------- */
+const actions = {
+  go: id => go(id),
+  open: id => go('playlist', +id),
+  play: id => play(+id, S.visible),
+  'play-all': () => { const list = S.visible?.length ? S.visible : S.songs.map(s => s.id), first = list.find(id => safeUrl(song(id)?.url)); first ? play(first, list) : toast('Tidak ada lagu yang bisa diputar.'); },
+  prev: () => step(-1),
+  next: () => step(1),
+  'toggle-player': () => {
+    if ($('embed').firstChild) {
+      $('embed').innerHTML = ''; $('embed').classList.add('hidden'); $('mainBtn').innerHTML = icon('play');
+    } else if (S.current && song(S.current)) play(S.current);
+    else actions['play-all']();
+  },
+  filter(id) { S.filter = id; render(); },
+  genre(name) { S.search = $('search').value = name; $('view').innerHTML = views.search(); },
+  'play-list'(id) {
+    const ids = playlist(+id).songIds, first = ids.find(i => safeUrl(song(i)?.url));
+    first ? play(first, ids) : toast('Tidak ada lagu yang bisa diputar.');
+  },
+  account() {
+    if (!S.user) return authDialog();
+    form('Akun Kamu', `<p><b>${esc(S.profile?.username)}</b><br>${isOwner() ? 'Owner' : 'Member'} • sejak ${date(S.user.created_at)}</p>`,
+      'Keluar', async () => { await db.auth.signOut(); });
+  },
+  async like(id) {
+    if (mustLogin()) return;
+    id = +id;
+    await q(S.liked.has(id) ? db.from('liked_songs').delete().eq('song_id', id).eq('user_id', S.user.id)
+                            : db.from('liked_songs').insert({ song_id:id }));
+    S.liked.has(id) ? S.liked.delete(id) : S.liked.add(id);
+    render();
+  },
+  'new-playlist': () => playlistDialog(),
+  'new-public': () => playlistDialog(null, true),
+  'edit-playlist': () => playlistDialog(playlist(S.playlist)),
+  'delete-playlist': () => confirmDo('Hapus Playlist?', 'Lagunya tetap ada di Semua Lagu.', async () => {
+    await q(db.from('playlists').delete().eq('id', S.playlist)); S.view = 'home';
+  }),
+  'add-to'(id) {
+    if (mustLogin()) return;
+    const targets = S.playlists.filter(p => canEdit(p) && !p.songIds.includes(+id));
+    if (!targets.length) return toast('Belum ada playlist tujuan. Buat playlist dulu.');
+    form('Tambah ke Playlist', `<select class="field" name="playlist">${targets.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`,
+      'Tambah', async d => { await q(db.from('playlist_songs').insert({ playlist_id:+d.get('playlist'), song_id:+id })); await load(); toast('Ditambahkan'); });
+  },
+  async 'remove-from'(id) {
+    await q(db.from('playlist_songs').delete().eq('playlist_id', S.playlist).eq('song_id', +id)); await load();
+  },
+  'edit-song'(id) {
+    const s = song(+id);
+    form('Edit Lagu', field('title', 'Judul', s.title, 'required') + field('artist', 'Artis', s.artist, 'required') +
+      field('genre', 'Genre', s.genre) + field('url', 'Link', s.url, 'type="url"'), 'Simpan',
+      async d => { await q(db.from('songs').update(songRow(d)).eq('id', s.id)); await load(); toast('Lagu diupdate'); });
+  },
+  'delete-song': id => confirmDo('Hapus Lagu?', song(+id).title, () => q(db.from('songs').delete().eq('id', +id))),
+  request() {
+    if (mustLogin()) return;
+    form('Request Lagu', field('title', 'Judul lagu', '', 'required maxlength="200"') + field('artist', 'Artis / band', '', 'required maxlength="200"'),
+      'Kirim', async d => {
+        await q(db.from('song_requests').insert({ title:d.get('title').trim(), artist:d.get('artist').trim() }));
+        await load(); toast('Request terkirim');
+      });
+  },
+  accept: id => form('Terima request?', '<p>Setelah diterima, tambahkan lagunya lewat form Tambah Lagu.</p>', 'Ya', async () => {
+    const r = S.requests.find(x => x.id === +id);
+    await q(db.from('song_requests').update({ status:'accepted' }).eq('id', +id));
+    await load();
+    const f = document.querySelector('[data-form="song"]');
+    if (f && r) { f.elements.title.value = r.title; f.elements.artist.value = r.artist; $('main').scrollTop = 0; }
+  }),
+  reject: id => confirmDo('Tolak request?', 'Status akan jadi Ditolak.', () => q(db.from('song_requests').update({ status:'rejected' }).eq('id', +id))),
+  'delete-request': id => confirmDo('Hapus request?', 'Request akan dihapus permanen.', () => q(db.from('song_requests').delete().eq('id', +id))),
+  'delete-update': id => confirmDo('Hapus update?', 'Update akan dihapus.', () => q(db.from('dev_updates').delete().eq('id', +id))),
+  'delete-social': id => confirmDo('Hapus link?', 'Link akan dihapus.', () => q(db.from('dev_socials').delete().eq('id', +id))),
+  clear: () => confirmDo('Hapus semua lagu?', 'Semua lagu di semua playlist (termasuk milik member) akan hilang.', () => q(db.from('songs').delete().gt('id', 0))),
+  reset: () => confirmDo('Reset ke default?', 'Semua lagu, playlist publik, dan favorit akan diganti data awal.', () => q(db.rpc('reset_default_data')))
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (el) run(() => actions[el.dataset.act](el.dataset.id));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('.row,.card')) e.target.click();
+});
+$('view').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, d = new FormData(f), type = f.dataset.form, btn = f.querySelector('button');
+  btn.disabled = true;
+  run(async () => {
+    if (type === 'song') {
+      const created = await q(db.from('songs').insert(songRow(d)).select().single());
+      await q(db.from('playlist_songs').insert({ playlist_id:+d.get('playlist'), song_id:created.id }));
+    } else if (type === 'update') {
+      await q(db.from('dev_updates').insert({ body:d.get('body').trim() }));
+    } else {
+      await q(db.from('dev_socials').insert({ label:d.get('label').trim(), icon:d.get('icon').trim() || '🔗', url:d.get('url').trim() }));
+    }
+    await load(); toast('Tersimpan');
+  }).finally(() => btn.disabled = false);
+});
+$('search').addEventListener('input', e => {
+  S.search = e.target.value;
+  if (!['home','search','playlist','liked'].includes(S.view)) { S.view = 'search'; render(); return; }
+  $('view').innerHTML = views[S.view]();
+});
+
+$('prevBtn').innerHTML = icon('prev'); $('nextBtn').innerHTML = icon('next'); $('mainBtn').innerHTML = icon('play');
+let started = false;
+db.auth.onAuthStateChange((event, session) => {
+  const user = session?.user || null;
+  if (started && user?.id === S.user?.id) return;
+  started = true;
+  S.user = user;
+  // setTimeout: jangan memanggil Supabase langsung di dalam callback auth
+  setTimeout(() => run(load).then(() => {
+    if (!S.songs.length && $('view').textContent === 'Memuat…') $('view').innerHTML = '<div class="empty">Data gagal dimuat. Cek supabase.sql sudah dijalankan.</div>';
+  }), 0);
+});
+})();
+</script>
 </body>
 </html>
